@@ -300,69 +300,80 @@ $.widget("sv.device_rtrslider", $.sv.widget, {
   // ----- device.uzsu ----------------------------------------------------------
   // ----------------------------------------------------------------------------
   //
-  // Neugestaltetes UZSU Widget zur Bedienung UZSU Plugin
-  //
-  // Darstellung der UZSU Einträge und Darstellung Widget in Form eine Liste mit den Einträgen
-  // Umsetzung
+  // Widget zur Bedienung der Universellen ZeitSchaltUhr (UZSU)
   // (c) Michael Würtenberger 2014,2015,2016
-  // (c) Andre Kohler, Wolfram v. Hülsen: neue Funktion für Zeitserien 2021
+  // (c) Andre Kohler, Wolfram v. Hülsen: neue Funktion für Zeitserien 2021 - 2026
   //
-  //  APL 2.0 Lizenz
-  //
-  // Basis der Idee des dynamischen Popups übernommen von John Chacko
-  //     jQuery Mobile runtime popup
-  //     16. November 2012 · 0 Comments
-  //     http://johnchacko.net/?p=44
+  // Grundidee des dynamischen Popups übernommen von John Chacko http://johnchacko.net/?p=44
+  // (Link Stand 12.2026 nicht mehr erreichbar)
   //
   // ----------------------------------------------------------------------------
-  // Basis der Architektur: document.update und document.click baut die handler in die Seite für das Popup ein.
-  // document.update kopiert bei einem update die Daten aus dem Backend (per Websocket) in das DOM Element ("uzsu") ein
-  // document.click übernimmt die Daten aus dem DOM Element in Variable des JS Bereichs und baut über runtimepopup
-  // dynamisch header, body und footer des popup zusammen und hängt sie an die aktuelle seite an (append, pagecreate)
-  // danach werden die Daten aus den Variablen in die Elemente der Seite kopiert. Die Elemente der Seite bilden immer
-  // den aktuellen Stand ab und werden von dort in die Variablen zurückgespeichert, wenn notwendig (save, sort).
-  // In der Struktur können Zeilen angehängt (add) oder gelöscht werden (del). Dies geschieht immer parallel in den Variablen
-  // und den Elementen der Seite. Die Expertenzeilen werden immer sofort mit angelegt, sind aber zu Beginn nicht sichtbar.
-  // Beim verlassen des Popups werden die dynamisch angelegten DOM Elemente wieder gelöscht (remove).
+  // Basis der Architektur: 
+  //   - beim Laden der Seite werden die Daten beim Backend angefragt und abonniert.
+  //   - jedes Update ruft die update-Methode des jQuery mobile widgets auf und speichert die Daten im Objekt this._uzsudata 
+  //   - ein click event auf das icon des widgets baut über runtimepopup dynamisch header, body und footer des popups zusammen,
+  //     hängt es an die aktuelle Seite an, befüllt es mit den Daten des items und öffnet es.
+  //   - Beim Speichern werden alle Daten aus dem popup zurückgelesen und in das Dict geschrieben. Daten, die read-only
+  //     sind, werden gelöscht und müssen vom Backend neu ergänzt werden (z.B. die mit den neuen Daten berechneten Zeiten) 
+  //   - das Basiswidget device.uzsu beinhaltet alle einheitlich nutzbaren Methoden, die in den Funktionswidgets mit this._super()
+  //     eingebunden werden. Erweiterungen sollen deshalb möglichst komplett im Basiswidget erfolgen.
   //
   // Datenmodell: Austausch über JSON Element
-  //         {   "active" : bool,
-  //          "once"      : bool,    gesamte Liste wird nur einmal ausgeführt
-  //          "list"      :          Liste von einträgen mit schaltzeiten
-  //          [{"active"  :false,    Ist der einzelne Eintrag darin aktiv ?
-  //            "once"    :false,    Eintrag wird nur einmal ausgeführt
-  //            "rrule"   :'',       Wochen / Tag Programmstring
-  //            "value"   :0,        Wert, der gesetzt wird
-  //            "time"    :'00:00'   Uhrzeitstring des Schaltpunktes, '19:00<sunset+15m<22:00' bei SUN-Ebents, 'series' bei Zeitreihen
-  //                      Dies wird intern wie folgt zerlegt (nicht Bestandteil des Dict)
-  //                      "timeMin"  :'',      Untere Schranke SUN
-  //                      "timeMax"  :'',      Oberere Schranke SUN
-  //                      "timeCron" :'00:00',    Schaltzeitpunkt
-  //                      "timeOffset":''        Offset für Schaltzeitpunkt in Minuten oder Grad
-  //                      "timeOffsetType":'m'        'm' = Offset in Minuten, '' Offset in Höhengrad (Altitude)
-  //            "series"  :          Liste für die Beschreibung der Zeitserien-Parameter
-  //                      "active": true,
-  //                      "timeSeriesMin": "16:00<sunset+20m<20:00"   Startzeit der Serie
-  //                      "timeSeriesMax": "04:00"                      Endzeit der Serie
-  //                      "timeSeriesCount": 4                          Anzahl Zyklen (alternativ zu timeSeriesMax)
-  //                      "timeSeriesIntervall": "01:00"}              Intervall für die Serie
-  //            "condition"  :   {  Ein Struct für die Verwendung mit conditions (aktuell nur FHEM), weil dort einige Option mehr angeboten werden
-  //                      "deviceString"  : text  Bezeichnung des Devices oder Auswertestring
-  //                      "type"      : text  Auswertetype (logische Verknüpfung oder Auswahl String)
-  //                      "value"     : text  Vergleichwert
-  //                      "active"    : bool  Aktiviert ja/nein
-  //                    }
+  //         {"active"       : bool
+  //          "once"        : bool     gesamte Liste wird nur einmal ausgeführt
+  //          "sunrise"     : '00:00'  Sonnenaufgang des aktuellen Tages
+  //          "sunset"      : '00:00'  Sonnenuntergang des aktuellen Tages           
+  //          "list"        :          Liste von einträgen mit schaltzeiten
+  //          [{"active"    : bool     Ist der einzelne Eintrag darin aktiv ?
+  //            "once"      : bool     Eintrag wird nur einmal ausgeführt
+  //            "rrule"     : text     Wochen / Tag Programmstring
+  //            "value"     : bool/num Wert, der gesetzt wird
+  //            "time"      :'00:00'   Uhrzeitstring des Schaltpunktes, '19:00<sunset+15m<22:00' bei SUN-Events, 'series' bei Zeitreihen
+  //            ---------------------------
+  //                        bei fhem (designType='2') werden die folgenden Parameter im Dict übertragen, während diese 
+  //                        für smarthomeNG (designType = '0') von smartVISU intern aus dem "time-Parameter" dekodiert werden  
+  //            "event"     : Text     Typ des "time"-Eintrags. "time", wenn eine reine Zeitangabe folgt, oder "sunrise" / "sunset" (nur fhem)
+  //            "timeMin"   : '00:00' Untere Schranke SUN
+  //            "timeMax"   : '00:00' Oberere Schranke SUN
+  //            "timeCron"  : '00:00' Schaltzeitpunkt
+  //            "timeOffset": num   Offset für Schaltzeitpunkt in Minuten oder Grad
+  //            "timeOffsetType": text 'm' = Offset in Minuten, '' Offset in Höhengrad (Altitude)
+  //            ---------------------------
+  //            "calculated": '00:00' Rückmeldung des Backends über die berechnete Schaltzeit
+  //            "series"    :          Liste für die Beschreibung der Zeitserien-Parameter (aktuell nur smarthomeNG)
+  //                        "active": bool
+  //                        "timeSeriesMin": "16:00<sunset+20m<20:00"   Startzeit der Serie
+  //                        "timeSeriesMax": "04:00"                      Endzeit der Serie
+  //                        "timeSeriesCount": 4                          Anzahl Zyklen (alternativ zu timeSeriesMax)
+  //                        "timeSeriesIntervall": "01:00"}              Intervall für die Serie
+  //            "condition" :   {  Ein Struct für die Verwendung mit conditions (aktuell nur FHEM), weil dort einige Option mehr angeboten werden
+  //                        "deviceString"  : text  Bezeichnung des Devices oder Auswertestring
+  //                        "type"      : text  Auswertetype (logische Verknüpfung oder Auswahl String)
+  //                        "value"     : text  Vergleichwert
+  //                        "active"    : bool  Aktiviert ja/nein
+  //                      }
   //            "delayedExec":   {  Ein Struct für die Verwendung mit delayed exec (aktuell nur FHEM), weil dort einige Option mehr angeboten werden
-  //                      "deviceString"  : text  Bezeichnung des Devices oder Auswertestring
-  //                      "type"      : text  Auswertetype (logische Verknüpfung oder Auswahl String)
-  //                      "value"     : text  Vergleichwert
-  //                      "active"    : bool  Aktiviert ja/nein
-  //                    }
-  //            "holiday":    {
-  //                      "workday"   : bool  Aktiviert ja/nein
-  //                      "weekend"   : bool  Aktiviert ja/nein
-  //                    }
+  //                        "deviceString"  : text  Bezeichnung des Devices oder Auswertestring
+  //                        "type"      : text  Auswertetype (logische Verknüpfung oder Auswahl String)
+  //                        "value"     : text  Vergleichwert
+  //                        "active"    : bool  Aktiviert ja/nein
+  //                      }
+  //            "holiday"   :    {     Ein Struct für die Verwendung mit Feiertagen für FHEM
+  //                        "workday"   : bool  Aktiviert ja/nein
+  //                        "weekend"   : bool  Aktiviert ja/nein
+  //                      }
+  //            "holidays"  :   {     Ein Struct für die Verwendung mit Feiertagen für smarthomeNG
+  //                        "mode"      : text  Regel für die Verarbeitung der Feiertage
+  //                        "scope"     : text  Auswahl der zu berücksichtigen Feiertage (amtlich, alle)
+  //                      }
   //          ]
+  //          "sunCalculated": {      Ein Struct für die Vorschau der Sonnenzeiten für die nächsten 7 Tage incl. heute (read only, Rückmeldung von smarthomeNG)
+  //                        "sunrise"   : {"TU": "00:00", "WE": "00:00" ....}, 
+  //                         "sunset"   : {"TU": "00:00", "WE": "00:00" ....}}
+  //          "holidaysCalculated": { Ein Struct für die Vorschau der Feiertage für die nächsten 7 Tage incl. heute (read only, Rückmeldung von smarthomeNG)
+  //                        "all"       : "TU,TH"     für alle Feiertage (amtlich und selbst definier)
+  //                        "public"    : "TH"        für amtliche Feiertage
+  //          "plugin_version": "3.0.0" Version des UZSU-Plugins von smarthomeNG zur Erkennung der verfügbaren Features   
   //        }
 
 // Base widget for device_uzsuicon, device_uzsugraph and device_uzsutable
@@ -605,7 +616,7 @@ $.widget("sv.device_uzsu", $.sv.widget, {
 
       // hier die Einträge für fhem holiday weekend oder nicht
       if (this.options.designtype == '2'){
-        tt +=   "<div class='uzsuRowHoliday' style='float: left;'>" +
+        tt +=   "<div class='uzsuRowHoliday' style='float: left; margin-left: 20px;'>" +
               "<div class='uzsuRowHolidayText'>Holiday</div>" +
               "<div class='uzsuCell'>" +
                 "<div class='uzsuCellText'>Holiday</div>" +
@@ -615,17 +626,17 @@ $.widget("sv.device_uzsu", $.sv.widget, {
                 "</fieldset>" +
               "</div>" +
             "</div>";
-      } else if (this.options.designtype == '0' && caller == '') {
+      } else if (this.hasHolidays && this.options.designtype == '0' && caller == '') {
         // neu für smarthomeNG: Feiertage (öffentlich + eigene)
         tt +=   "<div class='uzsuRowHoliday' style='float: left;'>" +
               "<div class='uzsuCell uzsuHolidayMode'>" +
                 "<div class='uzsuCellText'>"+trans('uzsu','holidays', true)+"</div>" +
                 "<select data-mini='true' data-native-menu='false'>" +
+                  "<option value='ignore'>" + trans('uzsu', 'ignore') + "</option>" +
                   "<option value='exclude'>" + trans('uzsu', 'exclude') + "</option>" +
                   "<option value='include'>" + trans('uzsu', 'include') + "</option>" +
                   "<option value='only'>" + trans('uzsu', 'only') + "</option>" +
-                  "<option value='ignore'>" + trans('uzsu', 'ignore') + "</option>" +
-                  "<option value='restrict'>" + trans('uzsu', 'match') + "</option>" +
+                  "<option value='restrict'>" + trans('uzsu', 'restrict') + "</option>" +
                 "</select>" +
               "</div>" +
               "<div class='uzsuCell'>" +
@@ -839,7 +850,11 @@ $.widget("sv.device_uzsu", $.sv.widget, {
     if(this.options.designtype == '2'){
       uzsuCurrentRows.find('.uzsuHolidayWorkday').prop('checked', responseEntry.holiday.workday).checkboxradio("refresh");
       uzsuCurrentRows.find('.uzsuHolidayWeekend').prop('checked', responseEntry.holiday.weekend).checkboxradio("refresh");
-    } else if(this.options.designtype == '0' && this.hasHolidays ){
+    // und für smarthomeNG
+    } else if(this.options.designtype == '0' && this.hasHolidays){
+        // Werte für holidays initialisieren, wenn sie im Dict nicht vorhanden sind
+        if (!responseEntry.hasOwnProperty('holidays'))
+            responseEntry.holidays = {mode: "ignore", scope: "all"};
         uzsuCurrentRows.find('.uzsuRowHoliday select').val(responseEntry.holidays.mode).selectmenu('refresh', true);
         uzsuCurrentRows.find('.uzsuHolidayScope').prop('checked', responseEntry.holidays.scope == 'all').checkboxradio("refresh");        
     }
@@ -861,7 +876,7 @@ $.widget("sv.device_uzsu", $.sv.widget, {
   _uzsuSetExpertColor: function(changedCheckbox){
     var sourceRow = changedCheckbox.parents('.uzsuRowExpHoli, .uzsuRowCondition, .uzsuRowDelayedExec'); 
     var targetRow = sourceRow.prevAll('.uzsuRow, .uzsuRowSeries').first();
-    if (sourceRow.find('[class*="expertActive"]').is(':checked'))
+    if (sourceRow.find('[class*="expertActive"]').is(':checked') || (this.options.designtype == '0' && sourceRow.find('.uzsuRowHoliday select').val() != 'ignore' ))
       {
         targetRow.find('[class*="uzsuCellExpert"] button').addClass('ui-btn-active');
         targetRow.find('[class*="uzsuCellSeries"] button').removeClass('ui-btn-active');
@@ -1249,14 +1264,17 @@ $.widget("sv.device_uzsu", $.sv.widget, {
       var responseEntry = response.list[numberOfRow];
       self._uzsuSaveTableRow(responseEntry, tableRow);
     });
-    if (response.hasOwnProperty('SunCalculated'))
-        delete response.SunCalculated;
-    try {
-      delete response.sunrise;
-      delete response.sunset;
-      delete response.lastvalue;
-      }
-      catch (e) {}
+    if (sv.config.driver.name != 'offline'){
+        if (response.hasOwnProperty('SunCalculated'))
+            delete response.SunCalculated;
+
+        try {
+          delete response.sunrise;
+          delete response.sunset;
+          delete response.lastvalue;
+          }
+          catch (e) {}
+    }
 
     // über json Interface / Treiber herausschreiben
     if (saveSmarthome) {
@@ -1268,12 +1286,17 @@ $.widget("sv.device_uzsu", $.sv.widget, {
   //----------------------------------------------------------------------------
   // Funktionen für das Erweitern und Löschen der Tabelleneinträge
   //----------------------------------------------------------------------------
+  // wenn irgendwo ein neuer Eintrag erzeugt werden muss, ist hier der Standard zu finden.
+  _uzsuGetBlankEntry: function(){
+      return {active:false,rrule:'',value:null,event:'time',timeMin:'',timeMax:'',timeCron:'00:00',timeOffset:'',timeOffsetType:'m',condition:{deviceString:'',type:'String',value:'',active:false},delayedExec:{deviceString:'',type:'String',value:'',active:false},holiday:{workday:false,weekend:false}};
+  },
+  
   _uzsuAddTableRow: function(response) {
     // Tabellenzeile einfügen
     // alten Zustand mal in die Liste rein. da der aktuelle Zustand ja nur im Widget selbst enthalten ist, wird er vor dem Umbau wieder in die Variable response zurückgespeichert.
     this._uzsuSaveTable(response, false);
     // ich hänge immer an die letzte Zeile dran ! erst einmal das Array erweitern
-    response.list.push({active:false,rrule:'',value:null,event:'time',timeMin:'',timeMax:'',timeCron:'00:00',timeOffset:'',timeOffsetType:'m',condition:{deviceString:'',type:'String',value:'',active:false},delayedExec:{deviceString:'',type:'String',value:'',active:false},holiday:{workday:false,weekend:false}});
+    response.list.push(this._uzsuGetBlankEntry());
     // dann eine neue HTML Zeile genenrieren
     tt = this._uzsuBuildTableRow(response.list.length);
     // Zeile in die Tabelle einbauen
@@ -1397,7 +1420,7 @@ $.widget("sv.device_uzsu", $.sv.widget, {
         self._uzsuShowExpertLine(e, caller);
     });
     // Handler, um den expert button Status zu setzen
-    uzsuPopup.delegate('input[class*="expertActive"]', 'change', function (){
+    uzsuPopup.delegate('input[class*="expertActive"], .uzsuRowHoliday select', 'change', function (){
       self._uzsuSetExpertColor($(this));
     });
     // Handler, um den Status anhand des Pulldowns SUN zu setzen
@@ -1587,7 +1610,7 @@ $.widget("sv.device_uzsu", $.sv.widget, {
         }
       }
     });
-    if (designType = "0" && io.address != undefined && io.address != '')  // preserve plugin_version only in offline driver
+    if (designType = "0" && sv.config.driver.name != 'offline')  // preserve plugin_version only in offline driver
         delete response.plugin_version;
     return true;
   },
@@ -1692,6 +1715,35 @@ $.widget("sv.device_uzsu", $.sv.widget, {
 
     });
   },
+  
+  _uzsuApplyFhemHolidays(days, weekend, workday){
+        if (weekend == workday)
+            return days;
+        else if (weekend == true)
+            return merge(days, ["SA","SU"]);
+        else 
+            return days.filter(function(entry, index){return entry !="SA" && entry != "SU";});        
+  }, 
+
+  _uzsuMatchHolidays: function(days, mode, scope){
+      var receivedHolidays = this._uzsudata.holidaysCalculated;
+      var holidays = scope == 'all' ? receivedHolidays.all.split(',') : receivedHolidays.public.split(','); 
+      switch(mode) {
+          case 'exclude':
+              return days.filter(function(entry, index){return holidays.indexOf(entry) == -1});
+              break;
+          case 'include': 
+             return merge(days, holidays);
+             break;
+          case 'only':
+             return holidays;
+             break;
+          case 'restrict':
+             return days.filter(function(entry, index){return holidays.indexOf(entry) >= 0});
+             break;
+      };
+      return false
+  }
 
 });
 
@@ -1990,54 +2042,53 @@ $.widget("sv.device_uzsugraph", $.sv.device_uzsu, {
               yValue = max;
             yValue = Math.round((yValue - min || 0) / step) * step + min || 0;
 
-            var uzsuEntry = { rrule: 'FREQ=WEEKLY;BYDAY=' + selectedDayName, active: true, once: false, event: 'time', timeCron: self.element.highcharts().time.dateFormat('%H:%M', firstX), value: yValue };
+            var uzsuEntry = self._uzsuGetBlankEntry();
+            uzsuEntry = $.extend(true, uzsuEntry, { rrule: 'FREQ=WEEKLY;BYDAY=' + selectedDayName, active: true, once: false, event: 'time', timeCron: self.element.highcharts().time.dateFormat('%H:%M', firstX), value: yValue });
             self._uzsuRuntimePopup(uzsuEntry);
-
           }
         }
       },
       plotOptions: {
         series: {
-            dragDrop : {
-                draggableX: this.options.editable,
-                dragPrecisionX: timeStep,
-                draggableY: this.options.editable,
-                dragPrecisionY: step,
-                dragMinY: min,
-                dragMaxY: max
-            },
-            cursor: this.options.editable ? 'move' : null,
-            marker: { enabled: true },
-            dataGrouping: { enabled: false },
-            stickyTracking: false,
-            findNearestPointBy: 'xy',
-            type: 'scatter',
-            lineWidth: 2,
-              point: {
-                events: {
-                  click: function (e) {
-                    if(self.justDragged) { // prevent click event after drop
-                      self.justDragged = false;
-                      return;
-                    }
-                    if(e.point.uzsuEntry !== undefined)
-                        self._uzsuRuntimePopup(e.point.uzsuEntry)
-                  },
-                  drag: function (e) {
-                  },
-                  drop: function (e) {
-                    self.justDragged = true; // used to prevent click event after drop
-                    if(e.target.uzsuEntry !== undefined) {
-                      e.target.uzsuEntry.value = e.target.y;
-                      if(e.target.uzsuEntry.event == 'time')
-                        e.target.uzsuEntry.timeCron = self.element.highcharts().time.dateFormat('%H:%M', e.target.x);
-                      else // sunrise or sunset
-                        e.target.uzsuEntry.timeOffset = Math.round(((e.target.x % dayLength) - (self._getSunTime(e.target.uzsuEntry.event, 0) % dayLength))/1000/60);
-                      self._save();
-                    }
-                  }
+          dragDrop : {
+            draggableX: this.options.editable,
+            dragPrecisionX: timeStep,
+            draggableY: this.options.editable,
+            dragPrecisionY: step,
+            dragMinY: min,
+            dragMaxY: max
+          },
+          cursor: this.options.editable ? 'move' : null,
+          marker: { enabled: true },
+          dataGrouping: { enabled: false },
+          stickyTracking: false,
+          findNearestPointBy: 'xy',
+          type: 'scatter',
+          lineWidth: 2,
+          point: {
+            events: {
+              click: function (e) {
+                if(self.justDragged) { // prevent click event after drop
+                  self.justDragged = false;
+                  return;
                 }
+                if(e.point.uzsuEntry !== undefined)
+                  self._uzsuRuntimePopup(e.point.uzsuEntry)
+              },
+              drag: function (e) {},
+              drop: function (e) {
+                self.justDragged = true; // used to prevent click event after drop
+                if(e.target.uzsuEntry !== undefined) {
+                  e.target.uzsuEntry.value = e.target.y;
+                  if(e.target.uzsuEntry.event == 'time')
+                    e.target.uzsuEntry.timeCron = self.element.highcharts().time.dateFormat('%H:%M', e.target.x);
+                  else // sunrise or sunset
+                    e.target.uzsuEntry.timeOffset = Math.round(((e.target.x % dayLength) - (self._getSunTime(e.target.uzsuEntry.event, 0) % dayLength))/1000/60);
+                  self._save();
+                }
+              }
             }
+          }
         }
       },
       accessibility: {enabled: false},
@@ -2214,6 +2265,7 @@ $.widget("sv.device_uzsugraph", $.sv.device_uzsu, {
     var hasSunrise = false;
     var hasSunset = false;
     var hasBurst = false;
+    var hasHolidays = false;  
     var seriesData = { active: [], inactive: [], range: [] };
     var linetype = interpolation.type == 'cubic' ? 'spline' : 'line';
     var self = this;
@@ -2223,11 +2275,11 @@ $.widget("sv.device_uzsugraph", $.sv.device_uzsu, {
     // set start timestamp for the graph and texts for weekdays in zoom buttons -
     // graph starts with current day
     //
-    // weekdays:              Object {'Mo': 0, ..., 'Su': 6}
-    // rruleDays:             Object {'Mo': days from now til Monday, ..., 'Su': days from now til Sunday}
-    // days:                Array ['Mi', 'Th', 'Sa'] active days from rrule
+    // weekdays:             Object {'Mo': 0, ..., 'Su': 6}
+    // rruleDays:            Object {'Mo': days from now til Monday, ..., 'Su': days from now til Sunday}
+    // days:                 Array ['Mi', 'Th', 'Sa'] active days from rrule
     // rruleDaySequence:     Array [2, 3, 0] Sequence of days in rrule - above example read on a Saturday
-    //                        "once" is executed on the day with the lowest number in the sequence
+    //                       "once" is executed on the day with the lowest number in the sequence
     // ******************************************************************************
     var today = new Date().getDay();        // delivers SU = 0
     this._startTimestamp = (4 + today - 1) % 7 * dayLength + new Date().getTimezoneOffset()*1000*60;
@@ -2259,9 +2311,21 @@ $.widget("sv.device_uzsugraph", $.sv.device_uzsu, {
     // ******************************************************************************
     $.each(this._uzsudata.list, function(responseEntryIdx, responseEntry) {
         var x, xMin, xMax, xSeriesEndMin, xSeriesEndMax;
+        var mode = '', scope = 'all';
         hasBurst = responseEntry.hasOwnProperty('series');
         hasSunrise = hasSunrise || responseEntry.event == 'sunrise';
         hasSunset = hasSunset ||responseEntry.event == 'sunset';
+        if (self.options.designtype == '2'){ //fhem
+            hasHolidays =  (responseEntry.hasOwnProperty('holiday') && responseEntry.holiday.weekend != responseEntry.holiday.workday);
+            if (hasHolidays == true)
+                mode = responseEntry.holiday.weekend == true ? 'include' :responseEntry.holiday.workday == true ? 'exclude' : 'ignore';
+        } else {  //shNG and others
+            hasHolidays = (responseEntry.hasOwnProperty('holidays') && responseEntry.holidays.mode != "ignore");
+            if (hasHolidays == true){
+                mode = responseEntry.holidays.mode;
+                scope = responseEntry.holidays.scope;
+            }
+        }
         if(!hasBurst){
             x =  self._calculateEventTime(responseEntry);
             if(responseEntry.timeMin)
@@ -2290,18 +2354,25 @@ $.widget("sv.device_uzsugraph", $.sv.device_uzsu, {
         }
 
         var rrule = responseEntry.rrule;
+        var defaultRrule = 'MO,TU,WE,TH,FR,SA,SU';
         if (!rrule)
-            rrule = 'FREQ=WEEKLY;BYDAY=';
+            rrule = 'FREQ=WEEKLY;BYDAY='
         var ind = rrule.indexOf('BYDAY=');
         // if RRULE BYDAY is included
         if (ind > 0) {
-            var days = rrule.substring(ind+6).split(',');
+            var rruleString = rrule.substring(ind+6);
+            var days = rruleString != '' ? rruleString.split(',') : [];
+            if (hasHolidays == true && self.options.designtype == '2')
+                days = self._uzsuApplyFhemHolidays(days, responseEntry.holiday.weekend, responseEntry.holiday.workday);
+            if (days.length == 0)
+                days = defaultRrule.split(',');
+            if (hasHolidays == true && self._uzsudata.hasOwnProperty('holidaysCalculated'))
+                days = self._uzsuMatchHolidays(days, mode, scope);
             // memorize whether at least one data point is not repeating every day so the initial display will be a week graph
             if (days.length < 7 || responseEntry.once)
                 hasDays = true;
             // get sequence of the days as an array to find out which is the next event to be executed if "once" is true
             var rruleDaySequence = days.map(function(d){return self.rruleDays[d] == 0 && (hasBurst ? seriesEnd : x) < self._timeToTimestamp(new Date().transUnit('H:m')) ? self.rruleDays[d]+7 : self.rruleDays[d]});
-
             // push all events into the timeline starting from Monday. Sorting will be done later
             $.each(days, function(dayIdx, day) {
                 var rruleOffset = self.rruleDays[day] * dayLength;
@@ -2614,7 +2685,7 @@ $.widget("sv.device_uzsugraph", $.sv.device_uzsu, {
         self._uzsuShowExpertLine(e, caller);
     });
     // Handler, um den expert button Status zu setzen
-    uzsuPopup.delegate('input[class*="expertActive"]', 'change', function (){
+    uzsuPopup.delegate('input[class*="expertActive"], .uzsuRowHoliday select', 'change', function (){
       self._uzsuSetExpertColor($(this));
     });
     // Handler, um den Status anhand des Pulldowns SUN zu setzen
@@ -2811,15 +2882,44 @@ $.widget("sv.device_uzsutable", $.sv.device_uzsu, {
                 rruleDays[day] += 7;
             rruleDayNames[rruleDays[day]] = day;
         }
+        var hasHolidays = false;
+        var mode, scope = 'all';
+        var defaultRrule = 'MO,TU,WE,TH,FR,SA,SU';
 
         // now get the entries
         for (myItem in myDict.list) {
             myActItem = myDict.list[myItem]
             myDays = []
             myTimeDict = []
-            try {
-                myDays = myActItem.rrule.split(";")[1].split("=")[1].split(",")
-            } catch (e) {}
+ 
+            var rrule = myActItem.rrule;
+            if (!rrule)
+                rrule = 'FREQ=WEEKLY;BYDAY=';
+            var ind = rrule.indexOf('BYDAY=');
+            // if RRULE BYDAY is included
+            if (ind > 0) {
+                var rruleString = rrule.substring(ind+6);
+                myDays = rruleString != '' ? rruleString.split(',') : [];
+            }
+            if (myDays.length == 0)
+                myDays = defaultRrule.split(',');
+ 
+            if (this.options.designtype == '2'){ //fhem
+                hasHolidays =  (myActItem.hasOwnProperty('holiday') && myActItem.holiday.weekend != myActItem.holiday.workday);
+                if (hasHolidays == true) {
+                    mode = myActItem.holiday.weekend == true ? 'include' :myActItem.holiday.workday == true ? 'exclude' : 'ignore';
+                    myDays = this._uzsuApplyFhemHolidays(myDays, myActItem.holiday.weekend, myActItem.holiday.workday);
+                }
+            } else {  //shNG and others
+                hasHolidays = (myActItem.hasOwnProperty('holidays') && myActItem.holidays.mode != "ignore");
+                if (hasHolidays == true){
+                    mode = myActItem.holidays.mode;
+                    scope = myActItem.holidays.scope;
+                }
+            }
+            
+            if (hasHolidays == true && myDict.hasOwnProperty('holidaysCalculated'))
+                myDays = this._uzsuMatchHolidays(myDays, mode, scope);
 
             // build sequence of days to make sure "once" matches first entry
             var rruleDaySequence = myDays.map(function(d){return rruleDays[d]});

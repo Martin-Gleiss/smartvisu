@@ -12,11 +12,20 @@
 
 {% block example %}
 <script>
-  var interpol1 = {type: 'cubic', interval: '1', initialized: 'False', itemtype: 'num', initage: '', perday: 'False'}
-  var liste1 = [{'rrule': 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA,SU', 'active': 'True', 'value': '95', 'time': '20:26'}, {'rrule': 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA,SU', 'active': 'True', 'value': '10', 'time': '23:00'}, {'rrule': 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA,SU', 'active': 'True', 'value': '15', 'time': '05:15'}, {'rrule': 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA,SU', 'active': 'True', 'value': '80', 'calculated': '06:13', 'time': '06:00<sunrise<08:00'}, {'rrule': 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA,SU', 'active': 'True', 'value': '35', 'time': '09:40'}, {'rrule': 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA,SU', 'active': 'True', 'value': '35', 'time': '16:45'}, {'rrule': 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA,SU', 'active': 'True', 'value': '95', 'calculated': '18:12', 'time': '18:00<sunset-30m'}]
-  var kurve1 = {sunrise: '06:11', active: 'True', lastvalue: '0', interpolation: interpol1, list: liste1, plugin_version: '2.1.0'};
+  var interpol1 = {'type': 'cubic', 'interval': '1', 'initialized': false, 'itemtype': 'num', 'initage': '', 'perday': false}
+  var liste1 = [{'rrule':'FREQ=WEEKLY;BYDAY=SA,SU','active':true,'value':'1','holidays':{'mode':'include','scope':'all'},'once':false,'time':'09:00'},{'rrule':'FREQ=WEEKLY;BYDAY=SA,SU','active':true,'value':'0','holidays':{'mode':'include','scope':'all'},'once':false,'time':'23:00'},{'rrule':'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR','active':true,'value':'1','calculated':'06:13','holidays':{'mode':'exclude','scope':'all'},'once':false,'time':'06:00<sunrise<08:00'},{'rrule':'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR','active':true,'value':'0','calculated':'18:12','holidays':{'mode':'exclude','scope':'all'},'once':false,'time':'18:00<sunset-30m<22:00'}]
+  var kurve1 = {'sunrise': '06:11', 'sunset': '18:30', 'active': true, 'interpolation': interpol1, 'list': liste1, 'plugin_version': '3.0.0', 'once': false};
+  
+  var liste2 = [{'active':true,'rrule':'FREQ=WEEKLY;BYDAY=SA,SU','value':'0','event':'time','timeMin':'','timeMax':'','timeCron':'09:00','timeOffset':'','timeOffsetType':'m','condition':{'deviceString':'','type':'String','value':'','active':false},'delayedExec':{'deviceString':'','type':'String','value':'','active':false},'holiday':{'workday':false,'weekend':true},'time':'09:00'},{'active':true,'rrule':'FREQ=WEEKLY;BYDAY=SA,SU','value':'2','event':'time','timeMin':'','timeMax':'','timeCron':'23:00','timeOffset':'','timeOffsetType':'m','condition':{'deviceString':'','type':'String','value':'','active':false},'delayedExec':{'deviceString':'','type':'String','value':'','active':false},'holiday':{'workday':false,'weekend':true},'time':'23:00'},{'active':true,'rrule':'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR','value':'0','event':'sunrise','timeMin':'06:00','timeMax':'08:00','timeCron':'sunrise','timeOffset':'','timeOffsetType':'m','condition':{'deviceString':'','type':'String','value':'','active':false},'delayedExec':{'deviceString':'','type':'String','value':'','active':false},'holiday':{'workday':true,'weekend':false},'time':'06:00<sunrise<08:00'},{'active':true,'rrule':'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR','value':'2','event':'sunset','timeMin':'18:00','timeMax':'22:00','timeCron':'sunset','timeOffset':'-30','timeOffsetType':'m','condition':{'deviceString':'','type':'String','value':'','active':false},'delayedExec':{'deviceString':'','type':'String','value':'','active':false},'holiday':{'workday':true,'weekend':false},'time':'18:00<sunset-30m<22:00'}]
+  var kurve2 = {'sunrise': '06:11', 'sunset': '18:30', 'active': true, 'list': liste2};
 
+  var liste3 = [{'rrule':'FREQ=WEEKLY;BYDAY=SA,SU','active':true,'value':'5','holidays':{'mode':'include','scope':'all'},'once':false,'time':'09:00'},{'rrule':'FREQ=WEEKLY;BYDAY=SA,SU','active':true,'value':'3','holidays':{'mode':'include','scope':'all'},'once':false,'time':'23:00'},{'rrule':'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR','active':true,'value':'5','calculated':'06:13','holidays':{'mode':'exclude','scope':'all'},'once':false,'time':'06:00<sunrise<08:00'},{'rrule':'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR','active':true,'value':'3','calculated':'18:12','holidays':{'mode':'exclude','scope':'all'},'once':false,'time':'18:00<sunset-30m<22:00'}]
+  var kurve3 = {'sunrise': '06:11', 'sunset': '18:30', 'active': true, 'interpolation': interpol1, 'list': liste3, 'plugin_version': '3.0.0', 'once': false};
+  
+  
   io.write('uzsuitem', kurve1);
+  io.write('uzsuitem_fhem', kurve2);
+  io.write('uzsuitem_num', kurve3);
 </script>
     <h5>Example</h5>
 
@@ -36,32 +45,32 @@
         {% endverbatim %}{% endfilter %}</code>
     </div>
     <div class="html">
-        {{ device.uzsuicon('uzsu2', 'uzsuitem', 'FHEM style and value as list', '', '', 'list', ['a:0','b:1','c:2'], '', '', '', '2') }}
+        {{ device.uzsuicon('uzsu2', 'uzsuitem_fhem', 'FHEM style and value as list', '', '', 'list', ['a:0','b:1','c:2'], '', '', '', '2') }}
     </div>
 
     Numeric input (validation depends on browser, see also <a href="https://www.w3.org/html/wiki/Elements/input/number">https://www.w3.org/html/wiki/Elements/input/number</a>)
     <div class="twig">
         <code class="prettyprint">{% filter trim|escape|nl2br %}{% verbatim %}
-            {{ device.uzsuicon('uzsu3', 'uzsuitem', '3 to 5', '', '', 'num', [3, 5, 0.5]) }}
+            {{ device.uzsuicon('uzsu3', 'uzsuitem', 'Num Values from 3 to 5'', '', '', 'num', [3, 5, 0.5]) }}
         {% endverbatim %}{% endfilter %}</code>
     </div>
     <div class="html">
-        {{ device.uzsuicon('uzsu3', 'uzsuitem', '3 to 5', '', '', 'num', [3, 5, 0.5]) }}
+        {{ device.uzsuicon('uzsu3', 'uzsuitem_num', 'Num Values from 3 to 5', '', '', 'num', [3, 5, 0.5]) }}
     </div>
     Use the "style" parameter to show a button in 'micro', 'mini' or 'midi' size. Control groups can be used, too.
     <div class="twig">
         <code class="prettyprint">{% filter trim|escape|nl2br %}{% verbatim %}
-            {{ device.uzsuicon('uzsu4', 'uzsuitem', '3 to 5', '', '', 'num', [3, 5, 0.5], '', '', '', 'micro') }}
+            {{ device.uzsuicon('uzsu4', 'uzsuitem', 'Num Values from 3 to 5', '', '', 'num', [3, 5, 0.5], '', '', '', 'micro') }}
         {% endverbatim %}{% endfilter %}</code>
     </div>
     <div class="html">
-        {{ device.uzsuicon('uzsu4', 'uzsuitem', '3 to 5', '', '', 'num', [3, 5, 0.5], '', '', 'micro') }}
-        {{ device.uzsuicon('uzsu5', 'uzsuitem', '3 to 5', '', '', 'num', [3, 5, 0.5], '', '', 'mini') }}
-        {{ device.uzsuicon('uzsu6', 'uzsuitem', '3 to 5', '', '', 'num', [3, 5, 0.5], '', '', 'midi') }}
+        {{ device.uzsuicon('uzsu4', 'uzsuitem', 'Num Values from 3 to 5', '', '', 'num', [3, 5, 0.5], '', '', 'micro') }}
+        {{ device.uzsuicon('uzsu5', 'uzsuitem', 'Num Values from 3 to 5', '', '', 'num', [3, 5, 0.5], '', '', 'mini') }}
+        {{ device.uzsuicon('uzsu6', 'uzsuitem', 'Num Values from 3 to 5', '', '', 'num', [3, 5, 0.5], '', '', 'midi') }}
         <div data-role="controlgroup" data-type="horizontal">
-            {{ device.uzsuicon('uzsu7', 'uzsuitem', '3 to 5', '', '', 'num', [3, 5, 0.5], '', '', 'mini') }}
-            {{ device.uzsuicon('uzsu8', 'uzsuitem', '3 to 5', '', '', 'num', [3, 5, 0.5], '', '', 'mini') }}
-            {{ device.uzsuicon('uzsu9', 'uzsuitem', '3 to 5', '', '', 'num', [3, 5, 0.5], '', '', 'mini') }}
+            {{ device.uzsuicon('uzsu7', 'uzsuitem_num', 'Num Values from 3 to 5', '', '', 'num', [3, 5, 0.5], '', '', 'mini') }}
+            {{ device.uzsuicon('uzsu8', 'uzsuitem_num', 'Num Values from 3 to 5', '', '', 'num', [3, 5, 0.5], '', '', 'mini') }}
+            {{ device.uzsuicon('uzsu9', 'uzsuitem_num', 'Num Values from 3 to 5', '', '', 'num', [3, 5, 0.5], '', '', 'mini') }}
         </div>
     </div>
     <h5>Usage inside popups</h5>
