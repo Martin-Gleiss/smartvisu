@@ -8,6 +8,7 @@
 - new widgets phone.data_updateinfo and phone.data_deviceinfo provide Fritz!Box data as "internal" items, e.g. "@phone.update.available"
 - plot.xyplot is now able to display x-axis units in the tooltip
 - device.uzsuicon handles the holidays function of smarthomeNG UZSU-Plugin v3.0.0 and above
+- device.uzugraph and device.uzsutable are prepared to preview holidays with the next update of the UZSU plugin
 
 ### Other New Features
 - German "Kurzanleitung" v2.5 is now integrated in the pages dircectory
@@ -36,6 +37,7 @@
 - smarthomeNG, fhem and ioBroker drivers send a debug warning to console naming the items missing from backend (io.openItems) after 15 seconds
 - to avoid conflicts, the configuraion tab "pages" can not change the configured pages folder any more. I.e. pages must be configured in global or device tab.
 - new translation function "trans()" in javaScript (similar to trans() in functions.php) and prototype-function "firstCapit()" to capitalize the first letter of a string 
+- new function "merge()" in javaScript merges two arrays and eliminates duplicates
 
 ### Updated Libraries
 - ICS Parser v3.5.1
@@ -62,6 +64,8 @@
 - fixed missing default icon colors in darkmode-blue design (necessary if icons in menus are still embedded with img tags)
 - multimedia.playpause widget did not update any more due to malformed data-item attribute in combination with selector change in smartVISU v3.3
 - template checker sometimes mixed the output lines for system requirement checks
+- device.uzsugraph threw errors with fhem data if a point was added or dragged. 
+- device.uzsugraph and device.uzsutable did not handle empty rrules as "all days selected" against specifications in shNG and fhem
 
 ### Known Bugs
 - smartVISU versions 3.3.1 and older display incorrect version info in the update messages since the deprecated format has been removed from version-info.php
