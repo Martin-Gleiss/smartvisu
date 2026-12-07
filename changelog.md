@@ -8,7 +8,8 @@
 - new widgets phone.data_updateinfo and phone.data_deviceinfo provide Fritz!Box data as "internal" items, e.g. "@phone.update.available"
 - plot.xyplot is now able to display x-axis units in the tooltip
 - device.uzsuicon handles the holidays function of smarthomeNG UZSU-Plugin v3.0.0 and above
-- device.uzugraph and device.uzsutable are prepared to preview holidays with the next update of the UZSU plugin
+- device.uzugraph and device.uzsutable are prepared to preview holidays with the next update of the UZSU plugin. They also show weekends for FHEM backends correctly now.
+- the UZSU dialog has got a butten for the "priority" option in FHEM which ignores the selected schedule on weekends and holidays. (to use it extend fronthem accordingly and set config_fhempriobutton to "1") 
 
 ### Other New Features
 - German "Kurzanleitung" v2.5 is now integrated in the pages dircectory
