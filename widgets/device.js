@@ -619,13 +619,21 @@ $.widget("sv.device_uzsu", $.sv.widget, {
         tt +=   "<div class='uzsuRowHoliday' style='float: left; margin-left: 20px;'>" +
               "<div class='uzsuRowHolidayText'>Holiday</div>" +
               "<div class='uzsuCell'>" +
-                "<div class='uzsuCellText'>Holiday</div>" +
+                "<div class='uzsuCellText'>" + trans('uzsu', 'holidays', true) + "</div>" +
                 "<fieldset data-role='controlgroup' data-type='horizontal' data-mini='true'>" +
                   "<label><input type='checkbox' class='expertActive uzsuHolidayWorkday'>!WE</label>" +
                    "<label><input type='checkbox' class='expertActive uzsuHolidayWeekend'>WE</label>" +
                 "</fieldset>" +
-              "</div>" +
-            "</div>";
+              "</div>";
+        if (sv.config.fhempriobutton == '1'){
+          tt += "<div class='uzsuCell'>" +
+                "<div class='uzsuCellText'>" + trans('uzsu', 'priority', true) + "</div>" +
+                "<fieldset data-role='controlgroup' data-type='horizontal' data-mini='true'>" +
+                  "<label title='" + trans('uzsu', 'prioritytip') + "'><input type='checkbox' class='uzsuHolidayPriority expertActive'>" + trans('uzsu', '|w') + "</label>" +
+                "</fieldset>" +
+              "</div>";
+        }              
+        tt += "</div>";
       } else if (this.hasHolidays && this.options.designtype == '0' && caller == '') {
         // neu für smarthomeNG: Feiertage (öffentlich + eigene)
         tt +=   "<div class='uzsuRowHoliday' style='float: left;'>" +
@@ -850,6 +858,8 @@ $.widget("sv.device_uzsu", $.sv.widget, {
     if(this.options.designtype == '2'){
       uzsuCurrentRows.find('.uzsuHolidayWorkday').prop('checked', responseEntry.holiday.workday).checkboxradio("refresh");
       uzsuCurrentRows.find('.uzsuHolidayWeekend').prop('checked', responseEntry.holiday.weekend).checkboxradio("refresh");
+      if (responseEntry.holiday.hasOwnProperty('priority'))
+        uzsuCurrentRows.find('.uzsuHolidayPriority').prop('checked', responseEntry.holiday.priority).checkboxradio("refresh");      
     // und für smarthomeNG
     } else if(this.options.designtype == '0' && this.hasHolidays){
         // Werte für holidays initialisieren, wenn sie im Dict nicht vorhanden sind
@@ -1060,6 +1070,7 @@ $.widget("sv.device_uzsu", $.sv.widget, {
     if(this.options.designtype === '2'){
       responseEntry.holiday.workday = uzsuCurrentRows.find('.uzsuHolidayWorkday').is(':checked');
       responseEntry.holiday.weekend = uzsuCurrentRows.find('.uzsuHolidayWeekend').is(':checked');
+      responseEntry.holiday.priority = uzsuCurrentRows.find('.uzsuHolidayPriority').is(':checked');
     }
     // hier die neuen holiday-Themen für shNG
     if(this.options.designtype === '0' && this.hasHolidays){
@@ -1716,17 +1727,17 @@ $.widget("sv.device_uzsu", $.sv.widget, {
     });
   },
   
-  _uzsuApplyFhemHolidays(days, weekend, workday, prio){
+  _uzsuApplyFhemHolidays(days, weekend, workday, priority){
       // weekend steht im Profil in der Grundversion für SA und SO. Falls Feiertage ausgewertet werden, filtert _uzsuMatchHolidays diese aus
       // workday steht im Profil für MO-FR
-      // prio gibt den optionalen Parameter |w an. Wenn dieser gesetzt ist, wird das gesamte Profil an Wochenenden und Feiertagen ignoriert
-      // aktuell (Zeitpunkt Release smartVISU v3.7) ist prio in fronthem noch nicht realisiert
+      // priority gibt den optionalen Parameter |w an. Wenn dieser gesetzt ist, wird das gesamte Profil an Wochenenden und Feiertagen ignoriert
+      // aktuell (Zeitpunkt Release smartVISU v3.7) ist priority in fronthem noch nicht realisiert
       if (weekend == workday)  // beide Optionen zusammen machen keinen Sinn. Das wird im fhem-Wiki explizit als Fehler benannt
           return days;
       else if (weekend == true)
-          return prio == true ? days.filter(function(entry, index){return entry !="SA" && entry != "SU"}) : merge(days, ["SA","SU"]);
+          return priority == true ? days.filter(function(entry, index){return entry !="SA" && entry != "SU"}) : merge(days, ["SA","SU"]);
       else 
-          return prio == true ? days.filter(function(entry, index){return entry !="SA" && entry != "SU"}) : merge(days, ["MO","TU","WE","TH","FR"]);        
+          return priority == true ? days.filter(function(entry, index){return entry !="SA" && entry != "SU"}) : merge(days, ["MO","TU","WE","TH","FR"]);        
   }, 
 
   _uzsuMatchHolidays: function(days, mode, scope){
@@ -2315,14 +2326,16 @@ $.widget("sv.device_uzsugraph", $.sv.device_uzsu, {
     // ******************************************************************************
     $.each(this._uzsudata.list, function(responseEntryIdx, responseEntry) {
         var x, xMin, xMax, xSeriesEndMin, xSeriesEndMax;
-        var mode = '', scope = 'all';
+        var mode = 'ignore', scope = 'all', priority = false;
         hasBurst = responseEntry.hasOwnProperty('series');
         hasSunrise = hasSunrise || responseEntry.event == 'sunrise';
         hasSunset = hasSunset ||responseEntry.event == 'sunset';
         if (self.options.designtype == '2'){ //fhem
             hasHolidays =  (responseEntry.hasOwnProperty('holiday') && responseEntry.holiday.weekend != responseEntry.holiday.workday);
-            if (hasHolidays == true)
-                mode = responseEntry.holiday.weekend == true ? 'include' :responseEntry.holiday.workday == true ? 'exclude' : 'ignore';
+            if (hasHolidays == true) {
+                priority = responseEntry.holiday.hasOwnProperty('priority') && responseEntry.holiday.priority == true;
+                mode = priority == true || responseEntry.holiday.workday == true ? 'exclude' : responseEntry.holiday.weekend == true ? 'include' : 'ignore';                
+            }
         } else {  //shNG and others
             hasHolidays = (responseEntry.hasOwnProperty('holidays') && responseEntry.holidays.mode != "ignore");
             if (hasHolidays == true){
@@ -2367,8 +2380,8 @@ $.widget("sv.device_uzsugraph", $.sv.device_uzsu, {
             var rruleString = rrule.substring(ind+6);
             var days = rruleString != '' ? rruleString.split(',') : [];
             if (hasHolidays == true && self.options.designtype == '2')
-                days = self._uzsuApplyFhemHolidays(days, responseEntry.holiday.weekend, responseEntry.holiday.workday, false);
-            if (days.length == 0)
+                days = self._uzsuApplyFhemHolidays(days, responseEntry.holiday.weekend, responseEntry.holiday.workday, priority);
+            if (days.length == 0 && (hasHolidays == false || self.options.designtype == '0'))
                 days = defaultRrule.split(',');
             if (hasHolidays == true && self._uzsudata.hasOwnProperty('holidaysCalculated'))
                 days = self._uzsuMatchHolidays(days, mode, scope);
@@ -2887,7 +2900,7 @@ $.widget("sv.device_uzsutable", $.sv.device_uzsu, {
             rruleDayNames[rruleDays[day]] = day;
         }
         var hasHolidays = false;
-        var mode, scope = 'all';
+        var mode = 'ignore', scope = 'all', priority = false;
         var defaultRrule = 'MO,TU,WE,TH,FR,SA,SU';
 
         // now get the entries
@@ -2909,8 +2922,9 @@ $.widget("sv.device_uzsutable", $.sv.device_uzsu, {
             if (this.options.designtype == '2'){ //fhem
                 hasHolidays =  (myActItem.hasOwnProperty('holiday') && myActItem.holiday.weekend != myActItem.holiday.workday);
                 if (hasHolidays == true) {
-                    mode = myActItem.holiday.weekend == true ? 'include' :myActItem.holiday.workday == true ? 'exclude' : 'ignore';
-                    myDays = this._uzsuApplyFhemHolidays(myDays, myActItem.holiday.weekend, myActItem.holiday.workday, false);
+                    priority = myActItem.holiday.hasOwnProperty('priority') && myActItem.holiday.priority == true;
+                    mode = priority == true | myActItem.holiday.workday == true ? 'exclude' : myActItem.holiday.weekend == true ? 'include' : 'ignore';
+                    myDays = this._uzsuApplyFhemHolidays(myDays, myActItem.holiday.weekend, myActItem.holiday.workday, priority);
                 }
             } else {  //shNG and others
                 hasHolidays = (myActItem.hasOwnProperty('holidays') && myActItem.holidays.mode != "ignore");
@@ -2919,7 +2933,7 @@ $.widget("sv.device_uzsutable", $.sv.device_uzsu, {
                     scope = myActItem.holidays.scope;
                 }
             }
-            if (myDays.length == 0)
+            if (myDays.length == 0 && (hasHolidays == false || self.options.designtype == '0'))
                 myDays = defaultRrule.split(',');
             
             if (hasHolidays == true && myDict.hasOwnProperty('holidaysCalculated'))
