@@ -2157,3 +2157,30 @@ $.widget("sv.plot_bargraph", $.sv.plot_highcharts, {
 
 });
 
+/**
+* workaround for missing axis methods in Highcharts v13.1.1
+* source: https://github.com/highcharts/highcharts/issues/25375#issuecomment-7557000966
+*/
+(function (H) {
+    ['removePlotBand', 'removePlotLine'].forEach(function (method) {
+        H.wrap(H.Axis.prototype, method, function (proceed, id) {
+            const matches = [].concat(
+                this.plotBands || [],
+                this.plotLines || []
+            ).filter(function (item) {
+                return item.id === id;
+            });
+
+            if (matches.length) {
+                matches.forEach(function (item) {
+                    item.remove();
+                });
+                return;
+            }
+
+            return proceed.call(this, id);
+        });
+    });
+}(Highcharts));
+
+
