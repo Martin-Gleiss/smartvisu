@@ -42,7 +42,7 @@
 
 ### Updated Libraries
 - ICS Parser v3.5.1
-- Highcharts v13.1.1 (vulnerability fixes)
+- Highcharts v13.1.1 (vulnerability fixes) plus workaround fixing missing axis methods (addPlotBand(), removePlotBand() )
 - Twig patched for compatibility with php8.6
 
 ### Deprecated
