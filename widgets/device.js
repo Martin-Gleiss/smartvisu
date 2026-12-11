@@ -886,11 +886,13 @@ $.widget("sv.device_uzsu", $.sv.widget, {
   _uzsuSetExpertColor: function(changedCheckbox){
     var sourceRow = changedCheckbox.parents('.uzsuRowExpHoli, .uzsuRowCondition, .uzsuRowDelayedExec'); 
     var targetRow = sourceRow.prevAll('.uzsuRow, .uzsuRowSeries').first();
-    if (sourceRow.find('[class*="expertActive"]').is(':checked') || (this.options.designtype == '0' && sourceRow.find('.uzsuRowHoliday select').val() != 'ignore' ))
+    if (sourceRow.find('[class*="expertActive"]').is(':checked'))
       {
         targetRow.find('[class*="uzsuCellExpert"] button').addClass('ui-btn-active');
         targetRow.find('[class*="uzsuCellSeries"] button').removeClass('ui-btn-active');
         }
+    else if (this.options.designtype == '0' && sourceRow.find('.uzsuRowHoliday select').val() != 'ignore' )
+        targetRow.find('[class*="uzsuCellExpert"] button').addClass('ui-btn-active');
     else{
       // wenn der Expertenbutton in eine Serienzeile steht, schalte ihn nur inaktiv, wenn beide Zeilen (seriesstart und seriesend) inaktiv sind
       if (!(sourceRow.hasClass('Series') && sourceRow.next().hasClass('Series') ? sourceRow.next().find('[class*="expertActive"]').is(':checked') : sourceRow.prev().find('[class*="expertActive"]').is(':checked')))
@@ -1278,7 +1280,8 @@ $.widget("sv.device_uzsu", $.sv.widget, {
     if (sv.config.driver.name != 'offline'){
         if (response.hasOwnProperty('SunCalculated'))
             delete response.SunCalculated;
-
+        if (response.hasOwnProperty('holidaysCalculated'))
+            delete response.holidaysCalculated;
         try {
           delete response.sunrise;
           delete response.sunset;
