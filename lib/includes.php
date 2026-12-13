@@ -62,6 +62,13 @@ foreach ($GLOBALS['config'] as $key => $value) {
 }
 define ('config_version_full', config_version_major.".".config_version_minor.".".config_version_revision);
 
+// we need some info on the installed base in order to plan next developments
+// no personal information - only timestamp of installation (should be unique enough) and info on version backend and weather service
+// Format: YYMMDDHHmmSS-v.v.v-DWS
+$driverinfo = (config_backend == 'offline' ? 'N' : strtoupper(substr(config_backend, 0, 1)));  //first character of configured driver
+$weatherinfo = (config_weather_service == 'open-meteo.com' ? 'OM' : strtoupper(substr(config_weather_service, 0,2))); // two first characters of weather service
+define ('config_update_info', date('YmdHis', filemtime(const_path.'version-info.php')).'-'.config_version_full.'-'.$driverinfo.$weatherinfo);
+
 /**
  * Set proxy according to config
  */

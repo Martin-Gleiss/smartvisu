@@ -23,6 +23,7 @@
 - new docstring property "result" defines the "internal"  items with item types for the documentation, templatechecker and widget assistant
 - fhem driver now supports activity indicator for the websocket (blink until all items received)
 - a new widget parameter type "struct" is introduced for the template checker. It allows checking for availability and correctness of all items if a widget has only a top-item parameter but uses fixed sub-items from a struct.
+- update check sends a small ID to the server: Timstamp of installation, smartVISU version, backend driver and weather service. That's all - no personal data. So we can get a bit of usage information for future developments. 
 
 ### Improvements
 - a destroy method for widgets is now available. Useful e.g. for the app "analyse_plot" to destroy a plot before displaying a new one
