@@ -40,6 +40,7 @@
 - to avoid conflicts, the configuraion tab "pages" can not change the configured pages folder any more. I.e. pages must be configured in global or device tab.
 - new translation function "trans()" in javaScript (similar to trans() in functions.php) and prototype-function "firstCapit()" to capitalize the first letter of a string 
 - new function "merge()" in javaScript merges two arrays and eliminates duplicates
+- all weather services have been tested successfully (exept wunderground) by December 2026
 
 ### Updated Libraries
 - ICS Parser v3.5.1
