@@ -1,1502 +1,2435 @@
+// SPDX-License-Identifier: LicenseRef-Highcharts
 /**
- * @license Highstock JS v11.0.1 (2023-05-08)
+ * @license Highstock JS v13.1.1 (2026-09-20)
+ * @module highcharts/modules/datagrouping
+ * @requires highcharts
  *
  * Data grouping module
  *
- * (c) 2010-2021 Torstein Hønsi
+ * (c) 2010-2026 Highsoft AS
+ * Author: Torstein Hønsi
  *
- * License: www.highcharts.com/license
+ * A commercial license may be required depending on use,
+ * see www.highcharts.com/license
  */
-(function (factory) {
-    if (typeof module === 'object' && module.exports) {
-        factory['default'] = factory;
-        module.exports = factory;
-    } else if (typeof define === 'function' && define.amd) {
-        define('highcharts/modules/datagrouping', ['highcharts'], function (Highcharts) {
-            factory(Highcharts);
-            factory.Highcharts = Highcharts;
-            return factory;
+(function webpackUniversalModuleDefinition(root, factory) {
+	if(typeof exports === 'object' && typeof module === 'object')
+		module.exports = factory(root["_Highcharts"]["SeriesRegistry"], root["_Highcharts"]["Templating"], root["_Highcharts"]);
+	else if(typeof define === 'function' && define.amd)
+		define("highcharts/modules/datagrouping", ["highcharts/highcharts"], function (amd1) {return factory(amd1["SeriesRegistry"],amd1["Templating"],amd1);});
+	else if(typeof exports === 'object')
+		exports["highcharts/modules/datagrouping"] = factory(root["_Highcharts"]["SeriesRegistry"], root["_Highcharts"]["Templating"], root["_Highcharts"]);
+	else
+		root["Highcharts"] = factory(root["Highcharts"]["SeriesRegistry"], root["Highcharts"]["Templating"], root["Highcharts"]);
+})(typeof window === 'undefined' ? this : window, function(__WEBPACK_EXTERNAL_MODULE__512__, __WEBPACK_EXTERNAL_MODULE__984__, __WEBPACK_EXTERNAL_MODULE__944__) {
+return /******/ (function() { // webpackBootstrap
+/******/ 	// runtime can't be in strict mode because 'output.globalObject' reads 'this'.
+/******/ 	var __webpack_modules__ = ({
+
+/***/ 512:
+/***/ (function(module) {
+
+"use strict";
+module.exports = __WEBPACK_EXTERNAL_MODULE__512__;
+
+/***/ }),
+
+/***/ 984:
+/***/ (function(module) {
+
+"use strict";
+module.exports = __WEBPACK_EXTERNAL_MODULE__984__;
+
+/***/ }),
+
+/***/ 944:
+/***/ (function(module) {
+
+"use strict";
+module.exports = __WEBPACK_EXTERNAL_MODULE__944__;
+
+/***/ })
+
+/******/ 	});
+/************************************************************************/
+/******/ 	// The module cache
+/******/ 	var __webpack_module_cache__ = {};
+/******/ 	
+/******/ 	// The require function
+/******/ 	function __webpack_require__(moduleId) {
+/******/ 		// Check if module is in cache
+/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
+/******/ 		if (cachedModule !== undefined) {
+/******/ 			return cachedModule.exports;
+/******/ 		}
+/******/ 		// Create a new module (and put it into the cache)
+/******/ 		var module = __webpack_module_cache__[moduleId] = {
+/******/ 			// no module.id needed
+/******/ 			// no module.loaded needed
+/******/ 			exports: {}
+/******/ 		};
+/******/ 	
+/******/ 		// Execute the module function
+/******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
+/******/ 	
+/******/ 		// Return the exports of the module
+/******/ 		return module.exports;
+/******/ 	}
+/******/ 	
+/************************************************************************/
+/******/ 	/* webpack/runtime/compat get default export */
+/******/ 	// getDefaultExport function for compatibility with non-harmony modules
+/******/ 	__webpack_require__.n = function(module) {
+/******/ 		var getter = module && module.__esModule ?
+/******/ 			function() { return module['default']; } :
+/******/ 			function() { return module; };
+/******/ 		__webpack_require__.d(getter, { a: getter });
+/******/ 		return getter;
+/******/ 	};
+/******/ 	
+/******/ 	/* webpack/runtime/define property getters */
+/******/ 	// define getter/value functions for harmony exports
+/******/ 	__webpack_require__.d = function(exports, definition) {
+/******/ 		for(var key in definition) {
+/******/ 			if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
+/******/ 				Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
+/******/ 			}
+/******/ 		}
+/******/ 	};
+/******/ 	
+/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
+/******/ 	__webpack_require__.o = function(obj, prop) { return Object.prototype.hasOwnProperty.call(obj, prop); };
+/******/ 	
+/************************************************************************/
+var __webpack_exports__ = {};
+// This entry needs to be wrapped in an IIFE because it needs to be in strict mode.
+!function() {
+"use strict";
+
+// EXPORTS
+__webpack_require__.d(__webpack_exports__, {
+  "default": function() { return /* binding */ datagrouping_src; }
+});
+
+// EXTERNAL MODULE: external {"amd":["highcharts/highcharts"],"commonjs":["highcharts"],"commonjs2":["highcharts"],"root":["Highcharts"]}
+var highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_ = __webpack_require__(944);
+var highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_default = /*#__PURE__*/__webpack_require__.n(highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_);
+;// ./code/es5/es-modules/Extensions/DataGrouping/ApproximationRegistry.js
+/* *
+ *
+ *  (c) 2010-2026 Highsoft AS
+ *  Author: Torstein Hønsi
+ *
+ *  Integration of this software requires a license.
+ *  - For commercial use, see www.highcharts.com/license
+ *  - For non-commercial, see www.highcharts.com/license-eula
+ *
+ *
+ * */
+
+/* *
+ *
+ *  Constants
+ *
+ * */
+/**
+ * Define the available approximation types. The data grouping
+ * approximations takes an array or numbers as the first parameter. In case
+ * of ohlc, four arrays are sent in as four parameters. Each array consists
+ * only of numbers. In case null values belong to the group, the property
+ * .hasNulls will be set to true on the array.
+ *
+ * @product highstock
+ *
+ * @internal
+ */
+var ApproximationRegistry = {
+// Approximations added programmatically
+};
+/* *
+ *
+ *  Default Export
+ *
+ * */
+/** @internal */
+/* harmony default export */ var DataGrouping_ApproximationRegistry = (ApproximationRegistry);
+
+;// ./code/es5/es-modules/Extensions/DataGrouping/ApproximationDefaults.js
+/* *
+ *
+ *  (c) 2010-2026 Highsoft AS
+ *  Author: Torstein Hønsi
+ *
+ *  Integration of this software requires a license.
+ *  - For commercial use, see www.highcharts.com/license
+ *  - For non-commercial, see www.highcharts.com/license-eula
+ *
+ *
+ * */
+
+
+
+/* *
+ *
+ *  Functions
+ *
+ * */
+function average(arr) {
+    var len = arr.length;
+    var ret = sum(arr);
+    // If we have a number, return it divided by the length. If not,
+    // return null or undefined based on what the sum method finds.
+    if ((0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(ret) && len) {
+        ret = (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.correctFloat)(ret / len);
+    }
+    return ret;
+}
+/**
+ * The same as average, but for series with multiple values, like area ranges.
+ */
+function averages() {
+    var ret = [];
+    [].forEach.call(arguments, function (arr) {
+        ret.push(average(arr));
+    });
+    // Return undefined when first elem. is undefined and let
+    // sum method handle null (#7377)
+    return typeof ret[0] === 'undefined' ? void 0 : ret;
+}
+function ApproximationDefaults_close(arr) {
+    return arr.length ?
+        arr[arr.length - 1] :
+        (arr.hasNulls ? null : void 0);
+}
+function high(arr) {
+    return arr.length ?
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.arrayMax)(arr) :
+        (arr.hasNulls ? null : void 0);
+}
+/**
+ * HLC, OHLC and range are special cases where a multidimensional array is input
+ * and an array is output.
+ */
+function hlc(high, low, close) {
+    high = DataGrouping_ApproximationRegistry.high(high);
+    low = DataGrouping_ApproximationRegistry.low(low);
+    close = DataGrouping_ApproximationRegistry.close(close);
+    if ((0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(high) ||
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(low) ||
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(close)) {
+        return [high, low, close];
+    }
+}
+function low(arr) {
+    return arr.length ?
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.arrayMin)(arr) :
+        (arr.hasNulls ? null : void 0);
+}
+function ohlc(open, high, low, close) {
+    open = DataGrouping_ApproximationRegistry.open(open);
+    high = DataGrouping_ApproximationRegistry.high(high);
+    low = DataGrouping_ApproximationRegistry.low(low);
+    close = DataGrouping_ApproximationRegistry.close(close);
+    if ((0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(open) ||
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(high) ||
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(low) ||
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(close)) {
+        return [open, high, low, close];
+    }
+}
+function ApproximationDefaults_open(arr) {
+    return arr.length ? arr[0] : (arr.hasNulls ? null : void 0);
+}
+function range(low, high) {
+    low = DataGrouping_ApproximationRegistry.low(low);
+    high = DataGrouping_ApproximationRegistry.high(high);
+    if ((0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(low) || (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(high)) {
+        return [low, high];
+    }
+    if (low === null && high === null) {
+        return null;
+    }
+    // Else, return is undefined
+}
+function sum(arr) {
+    var len = arr.length,
+        ret;
+    // 1. it consists of nulls exclusive
+    if (!len && arr.hasNulls) {
+        ret = null;
+        // 2. it has a length and real values
+    }
+    else if (len) {
+        ret = 0;
+        while (len--) {
+            ret += arr[len];
+        }
+    }
+    // 3. it has zero length, so just return undefined
+    // => doNothing()
+    return ret;
+}
+/* *
+ *
+ *  Default Export
+ *
+ * */
+/** @internal */
+var ApproximationDefaults = {
+    average: average,
+    averages: averages,
+    close: ApproximationDefaults_close,
+    high: high,
+    hlc: hlc,
+    low: low,
+    ohlc: ohlc,
+    open: ApproximationDefaults_open,
+    range: range,
+    sum: sum
+};
+(0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.extend)(DataGrouping_ApproximationRegistry, ApproximationDefaults);
+/** @internal */
+/* harmony default export */ var DataGrouping_ApproximationDefaults = (ApproximationDefaults);
+
+;// ./code/es5/es-modules/Extensions/DataGrouping/DataGroupingDefaults.js
+/* *
+ *
+ *  (c) 2010-2026 Highsoft AS
+ *  Author: Torstein Hønsi
+ *
+ *  Integration of this software requires a license.
+ *  - For commercial use, see www.highcharts.com/license
+ *  - For non-commercial, see www.highcharts.com/license-eula
+ *
+ *
+ * */
+
+/* *
+ *
+ *  Constants
+ *
+ * */
+/**
+ * Common options
+ * @internal
+ */
+var common = {
+    /// enabled: null, // (true for stock charts, false for basic),
+    // forced: undefined,
+    groupPixelWidth: 2,
+    // The first one is the point or start value, the second is the start
+    // value if we're dealing with range, the third one is the end value if
+    // dealing with a range
+    dateTimeLabelFormats: {
+        millisecond: [
+            '%[AebHMSL]',
+            '%[AebHMSL]',
+            '-%[HMSL]'
+        ],
+        second: [
+            '%[AebHMS]',
+            '%[AebHMS]',
+            '-%[HMS]'
+        ],
+        minute: [
+            '%[AebHM]',
+            '%[AebHM]',
+            '-%[HM]'
+        ],
+        hour: [
+            '%[AebHM]',
+            '%[AebHM]',
+            '-%[HM]'
+        ],
+        day: [
+            '%[AebY]',
+            '%[Aeb]',
+            '-%[AebY]'
+        ],
+        week: [
+            '%v %[AebY]',
+            '%[Aeb]',
+            '-%[AebY]'
+        ],
+        month: [
+            '%[BY]',
+            '%[B]',
+            '-%[BY]'
+        ],
+        year: [
+            '%[Y]',
+            '%[Y]',
+            '-%[Y]'
+        ]
+    }
+    /// smoothed = false, // enable this for navigator series only
+};
+/**
+ * Extends common options
+ * @internal
+ */
+var seriesSpecific = {
+    line: {},
+    spline: {},
+    area: {},
+    areaspline: {},
+    arearange: {},
+    column: {
+        groupPixelWidth: 10
+    },
+    columnrange: {
+        groupPixelWidth: 10
+    },
+    candlestick: {
+        groupPixelWidth: 10
+    },
+    ohlc: {
+        groupPixelWidth: 5
+    },
+    hlc: {
+        groupPixelWidth: 5
+        // Move to HeikinAshiSeries.ts after refactoring data grouping.
+    },
+    heikinashi: {
+        groupPixelWidth: 10
+    }
+};
+/**
+ * Units are defined in a separate array to allow complete overriding in
+ * case of a user option.
+ * @internal
+ */
+var units = [
+    [
+        'millisecond', // Unit name
+        [1, 2, 5, 10, 20, 25, 50, 100, 200, 500] // Allowed multiples
+    ], [
+        'second',
+        [1, 2, 5, 10, 15, 30]
+    ], [
+        'minute',
+        [1, 2, 5, 10, 15, 30]
+    ], [
+        'hour',
+        [1, 2, 3, 4, 6, 8, 12]
+    ], [
+        'day',
+        [1]
+    ], [
+        'week',
+        [1]
+    ], [
+        'month',
+        [1, 3, 6]
+    ], [
+        'year',
+        null
+    ]
+];
+/* *
+ *
+ *  Default Export
+ *
+ * */
+/** @internal */
+var DataGroupingDefaults = {
+    common: common,
+    seriesSpecific: seriesSpecific,
+    units: units
+};
+/** @internal */
+/* harmony default export */ var DataGrouping_DataGroupingDefaults = (DataGroupingDefaults);
+
+;// ./code/es5/es-modules/Extensions/DataGrouping/DataGroupingAxisComposition.js
+/* *
+ *
+ *  (c) 2010-2026 Highsoft AS
+ *  Author: Torstein Hønsi
+ *
+ *  Integration of this software requires a license.
+ *  - For commercial use, see www.highcharts.com/license
+ *  - For non-commercial, see www.highcharts.com/license-eula
+ *
+ *
+ * */
+
+
+
+/* *
+ *
+ *  Variables
+ *
+ * */
+var AxisConstructor;
+/* *
+ *
+ *  Functions
+ *
+ * */
+/**
+ * Check the groupPixelWidth and apply the grouping if needed.
+ * Fired only after processing the data.
+ *
+ * @product highstock
+ *
+ * @function Highcharts.Axis#applyGrouping
+ */
+function applyGrouping(e) {
+    var axis = this,
+        series = axis.series;
+    // Reset the groupPixelWidth for all series, #17141.
+    series.forEach(function (series) {
+        series.groupPixelWidth = void 0; // #2110
+    });
+    series.forEach(function (series) {
+        series.groupPixelWidth = (axis.getGroupPixelWidth &&
+            axis.getGroupPixelWidth());
+        if (series.groupPixelWidth) {
+            series.hasProcessed = true; // #2692
+        }
+        // Fire independently on series.groupPixelWidth to always set a proper
+        // dataGrouping state, (#16238)
+        series.applyGrouping(!!e.hasExtremesChanged);
+    });
+}
+function compose(AxisClass) {
+    AxisConstructor = AxisClass;
+    var axisProto = AxisClass.prototype;
+    if (!axisProto.applyGrouping) {
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.addEvent)(AxisClass, 'afterSetScale', onAfterSetScale);
+        // When all series are processed, calculate the group pixel width and
+        // then if this value is different than zero apply groupings.
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.addEvent)(AxisClass, 'postProcessData', applyGrouping);
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.extend)(axisProto, {
+            applyGrouping: applyGrouping,
+            getGroupPixelWidth: getGroupPixelWidth,
+            setDataGrouping: setDataGrouping
         });
-    } else {
-        factory(typeof Highcharts !== 'undefined' ? Highcharts : undefined);
     }
-}(function (Highcharts) {
-    'use strict';
-    var _modules = Highcharts ? Highcharts._modules : {};
-    function _registerModule(obj, path, args, fn) {
-        if (!obj.hasOwnProperty(path)) {
-            obj[path] = fn.apply(null, args);
-
-            if (typeof CustomEvent === 'function') {
-                window.dispatchEvent(
-                    new CustomEvent(
-                        'HighchartsModuleLoaded',
-                        { detail: { path: path, module: obj[path] }
-                    })
-                );
+}
+/**
+ * Get the data grouping pixel width based on the greatest defined individual
+ * width of the axis' series, and if whether one of the axes need grouping.
+ * @internal
+ */
+function getGroupPixelWidth() {
+    var _a;
+    var series = this.series;
+    var i = series.length,
+        groupPixelWidth = 0,
+        doGrouping = false,
+        dataLength,
+        dgOptions;
+    // If one of the series needs grouping, apply it to all (#1634)
+    while (i--) {
+        dgOptions = series[i].options.dataGrouping;
+        if (dgOptions) { // #2692
+            // If multiple series are compared on the same x axis, give them the
+            // same group pixel width (#334)
+            groupPixelWidth = Math.max(groupPixelWidth, 
+            // Fallback to commonOptions (#9693)
+            ((_a = dgOptions.groupPixelWidth) !== null && _a !== void 0 ? _a : DataGrouping_DataGroupingDefaults.common.groupPixelWidth));
+            dataLength = (series[i].dataTable.getModified() ||
+                series[i].dataTable).rowCount;
+            // Execute grouping if the amount of points is greater than the
+            // limit defined in groupPixelWidth
+            if (series[i].groupPixelWidth ||
+                (dataLength >
+                    (this.chart.plotSizeX / groupPixelWidth)) ||
+                (dataLength && dgOptions.forced)) {
+                doGrouping = true;
             }
         }
     }
-    _registerModule(_modules, 'Extensions/DataGrouping/ApproximationRegistry.js', [], function () {
-        /* *
-         *
-         *  (c) 2010-2021 Torstein Honsi
-         *
-         *  License: www.highcharts.com/license
-         *
-         *  !!!!!!! SOURCE GETS TRANSPILED BY TYPESCRIPT. EDIT TS FILE ONLY. !!!!!!!
-         *
-         * */
-        /* *
-         *
-         *  Constants
-         *
-         * */
-        /**
-         * Define the available approximation types. The data grouping
-         * approximations takes an array or numbers as the first parameter. In case
-         * of ohlc, four arrays are sent in as four parameters. Each array consists
-         * only of numbers. In case null values belong to the group, the property
-         * .hasNulls will be set to true on the array.
-         *
-         * @product highstock
-         *
-         * @private
-         */
-        var ApproximationRegistry = {
-        // approximations added programmatically
-        };
-        /* *
-         *
-         *  Default Export
-         *
-         * */
-
-        return ApproximationRegistry;
+    return doGrouping ? groupPixelWidth : 0;
+}
+/**
+ * When resetting the scale reset the hasProcessed flag to avoid taking
+ * previous data grouping of neighbor series into account when determining
+ * group pixel width (#2692).
+ * @internal
+ */
+function onAfterSetScale() {
+    this.series.forEach(function (series) {
+        series.hasProcessed = false;
     });
-    _registerModule(_modules, 'Extensions/DataGrouping/ApproximationDefaults.js', [_modules['Extensions/DataGrouping/ApproximationRegistry.js'], _modules['Core/Utilities.js']], function (ApproximationRegistry, U) {
-        /* *
-         *
-         *  (c) 2010-2021 Torstein Honsi
-         *
-         *  License: www.highcharts.com/license
-         *
-         *  !!!!!!! SOURCE GETS TRANSPILED BY TYPESCRIPT. EDIT TS FILE ONLY. !!!!!!!
-         *
-         * */
-        var arrayMax = U.arrayMax, arrayMin = U.arrayMin, correctFloat = U.correctFloat, extend = U.extend, isNumber = U.isNumber;
-        /* *
-         *
-         *  Functions
-         *
-         * */
-        /**
-         * @private
-         */
-        function average(arr) {
-            var len = arr.length;
-            var ret = sum(arr);
-            // If we have a number, return it divided by the length. If not,
-            // return null or undefined based on what the sum method finds.
-            if (isNumber(ret) && len) {
-                ret = correctFloat(ret / len);
-            }
-            return ret;
-        }
-        /**
-         * The same as average, but for series with multiple values, like area ranges.
-         * @private
-         */
-        function averages() {
-            var ret = [];
-            [].forEach.call(arguments, function (arr) {
-                ret.push(average(arr));
-            });
-            // Return undefined when first elem. is undefined and let
-            // sum method handle null (#7377)
-            return typeof ret[0] === 'undefined' ? void 0 : ret;
-        }
-        /**
-         * @private
-         */
-        function close(arr) {
-            return arr.length ?
-                arr[arr.length - 1] :
-                (arr.hasNulls ? null : void 0);
-        }
-        /**
-         * @private
-         */
-        function high(arr) {
-            return arr.length ?
-                arrayMax(arr) :
-                (arr.hasNulls ? null : void 0);
-        }
-        /**
-         * HLC, OHLC and range are special cases where a multidimensional array is input
-         * and an array is output.
-         * @private
-         */
-        function hlc(high, low, close) {
-            high = ApproximationRegistry.high(high);
-            low = ApproximationRegistry.low(low);
-            close = ApproximationRegistry.close(close);
-            if (isNumber(high) ||
-                isNumber(low) ||
-                isNumber(close)) {
-                return [high, low, close];
-            }
-        }
-        /**
-         * @private
-         */
-        function low(arr) {
-            return arr.length ?
-                arrayMin(arr) :
-                (arr.hasNulls ? null : void 0);
-        }
-        /**
-         * @private
-         */
-        function ohlc(open, high, low, close) {
-            open = ApproximationRegistry.open(open);
-            high = ApproximationRegistry.high(high);
-            low = ApproximationRegistry.low(low);
-            close = ApproximationRegistry.close(close);
-            if (isNumber(open) ||
-                isNumber(high) ||
-                isNumber(low) ||
-                isNumber(close)) {
-                return [open, high, low, close];
-            }
-        }
-        /**
-         * @private
-         */
-        function open(arr) {
-            return arr.length ? arr[0] : (arr.hasNulls ? null : void 0);
-        }
-        /**
-         * @private
-         */
-        function range(low, high) {
-            low = ApproximationRegistry.low(low);
-            high = ApproximationRegistry.high(high);
-            if (isNumber(low) || isNumber(high)) {
-                return [low, high];
-            }
-            if (low === null && high === null) {
-                return null;
-            }
-            // else, return is undefined
-        }
-        /**
-         * @private
-         */
-        function sum(arr) {
-            var len = arr.length, ret;
-            // 1. it consists of nulls exclusive
-            if (!len && arr.hasNulls) {
-                ret = null;
-                // 2. it has a length and real values
-            }
-            else if (len) {
-                ret = 0;
-                while (len--) {
-                    ret += arr[len];
-                }
-            }
-            // 3. it has zero length, so just return undefined
-            // => doNothing()
-            return ret;
-        }
-        /* *
-         *
-         *  Default Export
-         *
-         * */
-        var ApproximationDefaults = {
-            average: average,
-            averages: averages,
-            close: close,
-            high: high,
-            hlc: hlc,
-            low: low,
-            ohlc: ohlc,
-            open: open,
-            range: range,
-            sum: sum
+}
+/**
+ * Highcharts Stock only. Force data grouping on all the axis' series.
+ *
+ * @product highstock
+ *
+ * @function Highcharts.Axis#setDataGrouping
+ *
+ * @param {boolean|Highcharts.DataGroupingOptionsObject} [dataGrouping]
+ *        A `dataGrouping` configuration. Use `false` to disable data grouping
+ *        dynamically.
+ *
+ * @param {boolean} [redraw=true]
+ *        Whether to redraw the chart or wait for a later call to
+ *        {@link Chart#redraw}.
+ */
+function setDataGrouping(dataGrouping, redraw) {
+    var axis = this;
+    var i;
+    redraw = (redraw !== null && redraw !== void 0 ? redraw : true);
+    if (!dataGrouping) {
+        dataGrouping = {
+            forced: false,
+            units: null
         };
-        extend(ApproximationRegistry, ApproximationDefaults);
+    }
+    // Axis is instantiated, update all series
+    if (this instanceof AxisConstructor) {
+        i = this.series.length;
+        while (i--) {
+            this.series[i].update({
+                dataGrouping: dataGrouping
+            }, false);
+        }
+        // Axis not yet instantiated, alter series options
+    }
+    else {
+        this.chart.options.series.forEach(function (seriesOptions) {
+            // Merging dataGrouping options with already defined options #16759
+            seriesOptions.dataGrouping = typeof dataGrouping === 'boolean' ?
+                dataGrouping :
+                (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.merge)(dataGrouping, seriesOptions.dataGrouping);
+        });
+    }
+    // Clear ordinal slope, so we won't accidentally use the old one (#7827)
+    if (axis.ordinal) {
+        axis.ordinal.slope = void 0;
+    }
+    if (redraw) {
+        this.chart.redraw();
+    }
+}
+/* *
+ *
+ *  Default Export
+ *
+ * */
+/** @internal */
+var DataGroupingAxisComposition = {
+    compose: compose
+};
+/** @internal */
+/* harmony default export */ var DataGrouping_DataGroupingAxisComposition = (DataGroupingAxisComposition);
 
-        return ApproximationDefaults;
-    });
-    _registerModule(_modules, 'Extensions/DataGrouping/DataGroupingDefaults.js', [], function () {
-        /* *
-         *
-         *  (c) 2010-2021 Torstein Honsi
-         *
-         *  License: www.highcharts.com/license
-         *
-         *  !!!!!!! SOURCE GETS TRANSPILED BY TYPESCRIPT. EDIT TS FILE ONLY. !!!!!!!
-         *
-         * */
-        /* *
-         *
-         *  Constants
-         *
-         * */
-        /**
-         * Common options
-         * @private
-         */
-        var common = {
-            // enabled: null, // (true for stock charts, false for basic),
-            // forced: undefined,
-            groupPixelWidth: 2,
-            // the first one is the point or start value, the second is the start
-            // value if we're dealing with range, the third one is the end value if
-            // dealing with a range
-            dateTimeLabelFormats: {
-                millisecond: [
-                    '%A, %e %b, %H:%M:%S.%L',
-                    '%A, %e %b, %H:%M:%S.%L',
-                    '-%H:%M:%S.%L'
-                ],
-                second: [
-                    '%A, %e %b, %H:%M:%S',
-                    '%A, %e %b, %H:%M:%S',
-                    '-%H:%M:%S'
-                ],
-                minute: [
-                    '%A, %e %b, %H:%M',
-                    '%A, %e %b, %H:%M',
-                    '-%H:%M'
-                ],
-                hour: [
-                    '%A, %e %b, %H:%M',
-                    '%A, %e %b, %H:%M',
-                    '-%H:%M'
-                ],
-                day: [
-                    '%A, %e %b %Y',
-                    '%A, %e %b',
-                    '-%A, %e %b %Y'
-                ],
-                week: [
-                    'Week from %A, %e %b %Y',
-                    '%A, %e %b',
-                    '-%A, %e %b %Y'
-                ],
-                month: [
-                    '%B %Y',
-                    '%B',
-                    '-%B %Y'
-                ],
-                year: [
-                    '%Y',
-                    '%Y',
-                    '-%Y'
-                ]
-            }
-            // smoothed = false, // enable this for navigator series only
+;// ./code/es5/es-modules/Data/ColumnUtils.js
+/* *
+ *
+ *  (c) 2020-2026 Highsoft AS
+ *
+ *  Integration of this software requires a license.
+ *  - For commercial use, see www.highcharts.com/license
+ *  - For non-commercial, see www.highcharts.com/license-eula
+ *
+ *
+ *  Authors:
+ *  - Dawid Draguła
+ *
+ * */
+var __spreadArray = (undefined && undefined.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
+/* *
+*
+* Functions
+*
+* */
+/**
+ * Sets the length of the column array.
+ *
+ * @param {DataTableColumn} column
+ * Column to be modified.
+ *
+ * @param {number} length
+ * New length of the column.
+ *
+ * @param {boolean} asSubarray
+ * If column is a typed array, return a subarray instead of a new array. It
+ * is faster `O(1)`, but the entire buffer will be kept in memory until all
+ * views of it are destroyed. Default is `false`.
+ *
+ * @return {DataTableColumn}
+ * Modified column.
+ *
+ * @private
+ */
+function setLength(column, length, asSubarray) {
+    if (Array.isArray(column)) {
+        column.length = length;
+        return column;
+    }
+    return column[asSubarray ? 'subarray' : 'slice'](0, length);
+}
+/**
+ * Splices a column array.
+ *
+ * @param {DataTableColumn} column
+ * Column to be modified.
+ *
+ * @param {number} start
+ * Index at which to start changing the array.
+ *
+ * @param {number} deleteCount
+ * An integer indicating the number of old array elements to remove.
+ *
+ * @param {boolean} removedAsSubarray
+ * If column is a typed array, return a subarray instead of a new array. It
+ * is faster `O(1)`, but the entire buffer will be kept in memory until all
+ * views to it are destroyed. Default is `true`.
+ *
+ * @param {Array<number>|TypedArray} items
+ * The elements to add to the array, beginning at the start index. If you
+ * don't specify any elements, `splice()` will only remove elements from the
+ * array.
+ *
+ * @return {SpliceResult}
+ * Object containing removed elements and the modified column.
+ *
+ * @private
+ */
+function splice(column, start, deleteCount, removedAsSubarray, items) {
+    if (items === void 0) { items = []; }
+    if (Array.isArray(column)) {
+        if (!Array.isArray(items)) {
+            items = Array.from(items);
+        }
+        return {
+            removed: column.splice.apply(column, __spreadArray([start, deleteCount], items, false)),
+            array: column
         };
-        /**
-         * Extends common options
-         * @private
-         */
-        var seriesSpecific = {
-            line: {},
-            spline: {},
-            area: {},
-            areaspline: {},
-            arearange: {},
-            column: {
-                groupPixelWidth: 10
-            },
-            columnrange: {
-                groupPixelWidth: 10
-            },
-            candlestick: {
-                groupPixelWidth: 10
-            },
-            ohlc: {
-                groupPixelWidth: 5
-            },
-            hlc: {
-                groupPixelWidth: 5
-                // Move to HeikinAshiSeries.ts aftre refactoring data grouping.
-            },
-            heikinashi: {
-                groupPixelWidth: 10
-            }
-        };
-        /**
-         * Units are defined in a separate array to allow complete overriding in
-         * case of a user option.
-         * @private
-         */
-        var units = [
-            [
-                'millisecond',
-                [1, 2, 5, 10, 20, 25, 50, 100, 200, 500] // allowed multiples
-            ], [
-                'second',
-                [1, 2, 5, 10, 15, 30]
-            ], [
-                'minute',
-                [1, 2, 5, 10, 15, 30]
-            ], [
-                'hour',
-                [1, 2, 3, 4, 6, 8, 12]
-            ], [
-                'day',
-                [1]
-            ], [
-                'week',
-                [1]
-            ], [
-                'month',
-                [1, 3, 6]
-            ], [
-                'year',
-                null
-            ]
-        ];
-        /* *
-         *
-         *  Default Export
-         *
-         * */
-        var DataGroupingDefaults = {
-            common: common,
-            seriesSpecific: seriesSpecific,
-            units: units
-        };
+    }
+    var Constructor = Object.getPrototypeOf(column)
+            .constructor;
+    var removed = column[removedAsSubarray ? 'subarray' : 'slice'](start,
+        start + deleteCount);
+    var newLength = column.length - deleteCount + items.length;
+    var result = new Constructor(newLength);
+    result.set(column.subarray(0, start), 0);
+    result.set(items, start);
+    result.set(column.subarray(start + deleteCount), start + items.length);
+    return {
+        removed: removed,
+        array: result
+    };
+}
+/**
+ * Converts a cell value to a number.
+ *
+ * @param {DataTableCellType} value
+ * Cell value to convert to a number.
+ *
+ * @param {boolean} useNaN
+ * If `true`, returns `NaN` for non-numeric values; if `false`,
+ * returns `null` instead.
+ *
+ * @return {number | null}
+ * Number or `null` if the value is not a number.
+ *
+ * @private
+ */
+function convertToNumber(value, useNaN) {
+    switch (typeof value) {
+        case 'boolean':
+            return (value ? 1 : 0);
+        case 'number':
+            return (isNaN(value) && !useNaN ? null : value);
+        default:
+            value = parseFloat("".concat(value !== null && value !== void 0 ? value : ''));
+            return (isNaN(value) && !useNaN ? null : value);
+    }
+}
+/* *
+ *
+ *  Default Export
+ *
+ * */
+var ColumnUtils = {
+    convertToNumber: convertToNumber,
+    setLength: setLength,
+    splice: splice
+};
+/* harmony default export */ var Data_ColumnUtils = (ColumnUtils);
 
-        return DataGroupingDefaults;
-    });
-    _registerModule(_modules, 'Extensions/DataGrouping/DataGroupingAxisComposition.js', [_modules['Extensions/DataGrouping/DataGroupingDefaults.js'], _modules['Core/Utilities.js']], function (DataGroupingDefaults, U) {
-        /* *
-         *
-         *  (c) 2010-2021 Torstein Honsi
-         *
-         *  License: www.highcharts.com/license
-         *
-         *  !!!!!!! SOURCE GETS TRANSPILED BY TYPESCRIPT. EDIT TS FILE ONLY. !!!!!!!
-         *
-         * */
-        var addEvent = U.addEvent, extend = U.extend, merge = U.merge, pick = U.pick;
-        /* *
-         *
-         *  Constants
-         *
-         * */
-        var composedMembers = [];
-        /* *
-         *
-         *  Variables
-         *
-         * */
-        var AxisConstructor;
-        /* *
-         *
-         *  Functions
-         *
-         * */
-        /**
-         * Check the groupPixelWidth and apply the grouping if needed.
-         * Fired only after processing the data.
-         *
-         * @product highstock
-         *
-         * @function Highcharts.Axis#applyGrouping
-         */
-        function applyGrouping(e) {
-            var axis = this, series = axis.series;
-            // Reset the groupPixelWidth for all series, #17141.
-            series.forEach(function (series) {
-                series.groupPixelWidth = void 0; // #2110
-            });
-            series.forEach(function (series) {
-                series.groupPixelWidth = (axis.getGroupPixelWidth &&
-                    axis.getGroupPixelWidth());
-                if (series.groupPixelWidth) {
-                    series.hasProcessed = true; // #2692
-                }
-                // Fire independing on series.groupPixelWidth to always set a proper
-                // dataGrouping state, (#16238)
-                series.applyGrouping(!!e.hasExtremesChanged);
-            });
-        }
-        /**
-         * @private
-         */
-        function compose(AxisClass) {
-            AxisConstructor = AxisClass;
-            if (U.pushUnique(composedMembers, AxisClass)) {
-                addEvent(AxisClass, 'afterSetScale', onAfterSetScale);
-                // When all series are processed, calculate the group pixel width and
-                // then if this value is different than zero apply groupings.
-                addEvent(AxisClass, 'postProcessData', applyGrouping);
-                extend(AxisClass.prototype, {
-                    applyGrouping: applyGrouping,
-                    getGroupPixelWidth: getGroupPixelWidth,
-                    setDataGrouping: setDataGrouping
-                });
-            }
-        }
-        /**
-         * Get the data grouping pixel width based on the greatest defined individual
-         * width of the axis' series, and if whether one of the axes need grouping.
-         * @private
-         */
-        function getGroupPixelWidth() {
-            var series = this.series;
-            var i = series.length, groupPixelWidth = 0, doGrouping = false, dataLength, dgOptions;
-            // If one of the series needs grouping, apply it to all (#1634)
-            while (i--) {
-                dgOptions = series[i].options.dataGrouping;
-                if (dgOptions) { // #2692
-                    // If multiple series are compared on the same x axis, give them the
-                    // same group pixel width (#334)
-                    groupPixelWidth = Math.max(groupPixelWidth, 
-                    // Fallback to commonOptions (#9693)
-                    pick(dgOptions.groupPixelWidth, DataGroupingDefaults.common.groupPixelWidth));
-                    dataLength = (series[i].processedXData || series[i].data).length;
-                    // Execute grouping if the amount of points is greater than the
-                    // limit defined in groupPixelWidth
-                    if (series[i].groupPixelWidth ||
-                        (dataLength >
-                            (this.chart.plotSizeX / groupPixelWidth)) ||
-                        (dataLength && dgOptions.forced)) {
-                        doGrouping = true;
-                    }
-                }
-            }
-            return doGrouping ? groupPixelWidth : 0;
-        }
-        /**
-         * When resetting the scale reset the hasProccessed flag to avoid taking
-         * previous data grouping of neighbour series into accound when determining
-         * group pixel width (#2692).
-         * @private
-         */
-        function onAfterSetScale() {
-            this.series.forEach(function (series) {
-                series.hasProcessed = false;
-            });
-        }
-        /**
-         * Highcharts Stock only. Force data grouping on all the axis' series.
-         *
-         * @product highstock
-         *
-         * @function Highcharts.Axis#setDataGrouping
-         *
-         * @param {boolean|Highcharts.DataGroupingOptionsObject} [dataGrouping]
-         *        A `dataGrouping` configuration. Use `false` to disable data grouping
-         *        dynamically.
-         *
-         * @param {boolean} [redraw=true]
-         *        Whether to redraw the chart or wait for a later call to
-         *        {@link Chart#redraw}.
-         */
-        function setDataGrouping(dataGrouping, redraw) {
-            var axis = this;
-            var i;
-            redraw = pick(redraw, true);
-            if (!dataGrouping) {
-                dataGrouping = {
-                    forced: false,
-                    units: null
-                };
-            }
-            // Axis is instantiated, update all series
-            if (this instanceof AxisConstructor) {
-                i = this.series.length;
-                while (i--) {
-                    this.series[i].update({
-                        dataGrouping: dataGrouping
-                    }, false);
-                }
-                // Axis not yet instanciated, alter series options
-            }
-            else {
-                this.chart.options.series.forEach(function (seriesOptions) {
-                    // Merging dataGrouping options with already defined options #16759
-                    seriesOptions.dataGrouping = typeof dataGrouping === 'boolean' ?
-                        dataGrouping :
-                        merge(dataGrouping, seriesOptions.dataGrouping);
-                });
-            }
-            // Clear ordinal slope, so we won't accidentaly use the old one (#7827)
-            if (axis.ordinal) {
-                axis.ordinal.slope = void 0;
-            }
-            if (redraw) {
-                this.chart.redraw();
-            }
-        }
-        /* *
-         *
-         *  Default Export
-         *
-         * */
-        var DataGroupingAxisComposition = {
-            compose: compose
-        };
+;// ./code/es5/es-modules/Data/DataTableCore.js
+/* *
+ *
+ *  (c) 2009-2026 Highsoft AS
+ *
+ *  Integration of this software requires a license.
+ *  - For commercial use, see www.highcharts.com/license
+ *  - For non-commercial, see www.highcharts.com/license-eula
+ *
+ *
+ *  Authors:
+ *  - Sophie Bremer
+ *  - Gøran Slettemark
+ *  - Torstein Hønsi
+ *
+ * */
 
-        return DataGroupingAxisComposition;
-    });
-    _registerModule(_modules, 'Extensions/DataGrouping/DataGroupingSeriesComposition.js', [_modules['Extensions/DataGrouping/ApproximationRegistry.js'], _modules['Extensions/DataGrouping/DataGroupingDefaults.js'], _modules['Core/Axis/DateTimeAxis.js'], _modules['Core/Defaults.js'], _modules['Core/Series/SeriesRegistry.js'], _modules['Core/Utilities.js']], function (ApproximationRegistry, DataGroupingDefaults, DateTimeAxis, D, SeriesRegistry, U) {
-        /* *
-         *
-         *  (c) 2010-2021 Torstein Honsi
-         *
-         *  License: www.highcharts.com/license
-         *
-         *  !!!!!!! SOURCE GETS TRANSPILED BY TYPESCRIPT. EDIT TS FILE ONLY. !!!!!!!
-         *
-         * */
-        var seriesProto = SeriesRegistry.series.prototype;
-        var addEvent = U.addEvent, defined = U.defined, error = U.error, extend = U.extend, isNumber = U.isNumber, merge = U.merge, pick = U.pick;
-        /* *
-         *
-         *  Constants
-         *
-         * */
-        var baseGeneratePoints = seriesProto.generatePoints;
-        var composedMembers = [];
-        /* *
-         *
-         *  Functions
-         *
-         * */
-        /**
-         * @private
-         */
-        function adjustExtremes(xAxis, groupedXData) {
-            // Make sure the X axis extends to show the first group (#2533)
-            // But only for visible series (#5493, #6393)
-            if (defined(groupedXData[0]) &&
-                isNumber(xAxis.min) &&
-                isNumber(xAxis.dataMin) &&
-                groupedXData[0] < xAxis.min) {
-                if ((!defined(xAxis.options.min) &&
-                    xAxis.min <= xAxis.dataMin) ||
-                    xAxis.min === xAxis.dataMin) {
-                    xAxis.min = Math.min(groupedXData[0], xAxis.min);
-                }
-                xAxis.dataMin = Math.min(groupedXData[0], xAxis.dataMin);
+
+var DataTableCore_setLength = Data_ColumnUtils.setLength, DataTableCore_splice = Data_ColumnUtils.splice;
+
+
+/* *
+ *
+ *  Class
+ *
+ * */
+/**
+ * Class to manage columns and rows in a table structure. It provides methods
+ * to add, remove, and manipulate columns and rows, as well as to retrieve data
+ * from specific cells.
+ *
+ * Highcharts allows passing a `DataTable` or a configuration object for a data
+ * table in the `dataTable` property, either chart-level
+ * [dataTable](https://api.highcharts.com/highcharts/dataTable) or as
+ * [series.dataTable](https://api.highcharts.com/highcharts/series.dataTable).
+ * The `DataTable` is then used as a source for the series data points, mapped
+ * by the `series.dataMapping` option.
+ *
+ * After chart instantiation, the data table can be accessed from the series as
+ * `series.dataTable`. CRUD operations on the data table will be reflected in
+ * the chart.
+ *
+ * @example
+ * const dataTable = new Highcharts.DataTable({
+ *   columns: {
+ *     year: [2020, 2021, 2022, 2023],
+ *     cost: [11, 13, 12, 14],
+ *     revenue: [12, 15, 14, 18]
+ *   }
+ * });
+ *
+ * @class
+ * @name Highcharts.DataTable
+ *
+ * @param {Highcharts.DataTableOptionsObject} [options]
+ * Options to initialize the new DataTable instance.
+ */
+var DataTableCore = /** @class */ (function () {
+    function DataTableCore(options) {
+        if (options === void 0) { options = {}; }
+        var _this = this;
+        this.isDataTable = true;
+        // Reject IDs that would pollute the prototype of ID-keyed maps.
+        var id = this.isPollutingKey(options.id) ? void 0 : options.id;
+        this.autoId = !id;
+        this.columns = {};
+        this.id = (id || (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.uniqueKey)());
+        this.rowCount = 0;
+        this.versionTag = (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.uniqueKey)();
+        var rowCount = 0;
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.objectEach)(options.columns || {}, function (column, columnId) {
+            if (columnId === '__proto__' ||
+                columnId === 'constructor') {
+                return;
             }
-            // When the last anchor set, change the extremes that
-            // the last point is visible (#12455).
-            if (defined(groupedXData[groupedXData.length - 1]) &&
-                isNumber(xAxis.max) &&
-                isNumber(xAxis.dataMax) &&
-                groupedXData[groupedXData.length - 1] > xAxis.max) {
-                if ((!defined(xAxis.options.max) &&
-                    isNumber(xAxis.dataMax) &&
-                    xAxis.max >= xAxis.dataMax) || xAxis.max === xAxis.dataMax) {
-                    xAxis.max = Math.max(groupedXData[groupedXData.length - 1], xAxis.max);
+            _this.columns[columnId] = column.slice();
+            rowCount = Math.max(rowCount, column.length);
+        });
+        this.applyRowCount(rowCount);
+    }
+    /* *
+     *
+     *  Functions
+     *
+     * */
+    /**
+     * Checks whether a key would pollute the prototype if used to index a
+     * plain object (e.g. as a column ID or table ID).
+     *
+     * @private
+     * @param {string|undefined} key The key to check.
+     * @return {boolean} True if the key is unsafe to use.
+     */
+    DataTableCore.prototype.isPollutingKey = function (key) {
+        return key === '__proto__' || key === 'constructor';
+    };
+    /**
+     * Applies a row count to the table by setting the `rowCount` property and
+     * adjusting the length of all columns.
+     *
+     * @private
+     * @param {number} rowCount The new row count.
+     */
+    DataTableCore.prototype.applyRowCount = function (rowCount) {
+        var _this = this;
+        this.rowCount = rowCount;
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.objectEach)(this.columns, function (column, columnId) {
+            if (column.length !== rowCount) {
+                _this.columns[columnId] = DataTableCore_setLength(column, rowCount);
+            }
+        });
+    };
+    /**
+     * Delete rows. Simplified version of the full
+     * `DataTable.deleteRows` method.
+     *
+     * @sample highcharts/datatable/live-chart/
+     *       Add and delete rows in a live chart
+     * @sample highcharts/datatable/shared-with-grid/
+     *       Chart with data table CRUD operations
+     *
+     * @function Highcharts.DataTable#deleteRows
+     *
+     * @param {number} rowIndex
+     * The start row index
+     *
+     * @param {number} [rowCount=1]
+     * The number of rows to delete
+     *
+     * @return {void}
+     *
+     * @emits #afterDeleteRows
+     */
+    DataTableCore.prototype.deleteRows = function (rowIndex, rowCount) {
+        var _this = this;
+        if (rowCount === void 0) { rowCount = 1; }
+        if (rowCount > 0 && rowIndex < this.rowCount) {
+            var length_1 = 0;
+            (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.objectEach)(this.columns, function (column, columnId) {
+                _this.columns[columnId] =
+                    DataTableCore_splice(column, rowIndex, rowCount).array;
+                length_1 = column.length;
+            });
+            this.rowCount = length_1;
+        }
+        ;(0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.fireEvent)(this, 'afterDeleteRows', { rowIndex: rowIndex, rowCount: rowCount });
+        this.versionTag = (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.uniqueKey)();
+    };
+    /**
+     * Fetches the given column by the canonical column ID. Simplified version
+     * of the full `DataTable.getRow` method, always returning by reference.
+     *
+     * @function Highcharts.DataTable#getColumn
+     *
+     * @param {string} columnId
+     * ID of the column to get.
+     *
+     * @return {Highcharts.DataTableColumn|undefined}
+     * A copy of the column, or `undefined` if not found.
+     */
+    DataTableCore.prototype.getColumn = function (columnId, 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    asReference) {
+        return this.columns[columnId];
+    };
+    /**
+     * Retrieves all or the given columns. Simplified version of the full
+     * `DataTable.getColumns` method, always returning by reference.
+     *
+     * @function Highcharts.DataTable#getColumns
+     *
+     * @param {Array<string>} [columnIds]
+     * Column ids to retrieve.
+     *
+     * @return {Highcharts.DataTableColumnCollection}
+     * Collection of columns. If a requested column was not found, it is
+     * `undefined`.
+     */
+    DataTableCore.prototype.getColumns = function (columnIds, 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    asReference) {
+        var _this = this;
+        return (columnIds || Object.keys(this.columns)).reduce(function (columns, columnId) {
+            columns[columnId] = _this.columns[columnId];
+            return columns;
+        }, {});
+    };
+    /**
+     * Retrieves the row at a given index.
+     *
+     * @function Highcharts.DataTable#getRowObject
+     *
+     * @param {number} rowIndex
+     * Row index to retrieve. First row has index 0.
+     *
+     * @param {Array<string>} [columnNames]
+     * Column names to retrieve.
+     *
+     * @return {Record<string, number|string|undefined>|undefined}
+     * Returns the row values, or `undefined` if not found.
+     */
+    DataTableCore.prototype.getRowObject = function (rowIndex, columnNames) {
+        var _a;
+        var row = {},
+            columns = this.columns;
+        columnNames !== null && columnNames !== void 0 ? columnNames : (columnNames = Object.keys(this.columns));
+        for (var _i = 0, columnNames_1 = columnNames; _i < columnNames_1.length; _i++) {
+            var columnName = columnNames_1[_i];
+            row[columnName] = (_a = columns[columnName]) === null || _a === void 0 ? void 0 : _a[rowIndex];
+        }
+        return row;
+    };
+    /**
+     * Sets cell values for a column. Will insert a new column, if not found.
+     *
+     * @function Highcharts.DataTable#setColumn
+     *
+     * @param {string} columnId
+     * Column name to set.
+     *
+     * @param {Highcharts.DataTableColumn} [column]
+     * Values to set in the column.
+     *
+     * @param {number} [rowIndex]
+     * Index of the first row to change. (Default: 0)
+     *
+     * @param {Record<string, (boolean|number|string|null|undefined)>} [eventDetail]
+     * Custom information for pending events.
+     *
+     * @emits #setColumns
+     * @emits #afterSetColumns
+     */
+    DataTableCore.prototype.setColumn = function (columnId, column, rowIndex, eventDetail) {
+        var _a;
+        if (column === void 0) { column = []; }
+        if (rowIndex === void 0) { rowIndex = 0; }
+        this.setColumns((_a = {}, _a[columnId] = column, _a), rowIndex, eventDetail);
+    };
+    /**
+     * Sets cell values for multiple columns. Will insert new columns, if not
+     * found. Simplified version of the full `DataTable.setColumns`, limited
+     * to full replacement of the columns (undefined `rowIndex`).
+     *
+     * @sample highcharts/datatable/shared-with-grid/
+     *       Chart with data table CRUD operations
+     *
+     * @function Highcharts.DataTable#setColumns
+     *
+     * @param {Highcharts.DataTableColumnCollection} columns
+     * Columns as a collection, where the keys are the column names.
+     *
+     * @param {number} [rowIndex]
+     * Index of the first row to change. Ignored in the simplified `DataTable`,
+     * as it always replaces the full column.
+     *
+     * @param {Record<string, (boolean|number|string|null|undefined)>} [eventDetail]
+     * Custom information for pending events.
+     *
+     * @emits #setColumns
+     * @emits #afterSetColumns
+     */
+    DataTableCore.prototype.setColumns = function (columns, rowIndex, eventDetail) {
+        var _this = this;
+        var rowCount = this.rowCount;
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.objectEach)(columns, function (column, columnId) {
+            if (columnId === '__proto__' ||
+                columnId === 'constructor') {
+                return;
+            }
+            _this.columns[columnId] = column.slice();
+            rowCount = column.length;
+        });
+        this.applyRowCount(rowCount);
+        if (!(eventDetail === null || eventDetail === void 0 ? void 0 : eventDetail.silent)) {
+            (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.fireEvent)(this, 'afterSetColumns');
+            this.versionTag = (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.uniqueKey)();
+        }
+    };
+    /**
+     * Sets cell values of a row. Will insert a new row if no index was
+     * provided, or if the index is higher than the total number of table rows.
+     * A simplified version of the full `DateTable.setRow`, limited to objects.
+     *
+     * @sample highcharts/datatable/live-chart/
+     *       Add and delete rows in a live chart
+     * @sample stock/datatable/live-candlestick/
+     *       Live candlestick
+     * @sample highcharts/datatable/shared-with-grid/
+     *       Chart with data table CRUD operations
+     *
+     * @function Highcharts.DataTable#setRow
+     *
+     * @param {Record<string, number|string|undefined>} row
+     * Cell values to set.
+     *
+     * @param {number} [rowIndex]
+     * Index of the row to set. Leave `undefined` to add as a new row.
+     *
+     * @param {boolean} [insert]
+     * Whether to insert the row at the given index, or to overwrite the row.
+     *
+     * @param {Record<string, (boolean|number|string|null|undefined)>} [eventDetail]
+     * Custom information for pending events.
+     *
+     * @emits #afterSetRows
+     */
+    DataTableCore.prototype.setRow = function (row, rowIndex, insert, eventDetail) {
+        if (rowIndex === void 0) { rowIndex = this.rowCount; }
+        var columns = this.columns,
+            indexRowCount = insert ? this.rowCount + 1 : rowIndex + 1,
+            rowKeys = Object.keys(row);
+        if ((eventDetail === null || eventDetail === void 0 ? void 0 : eventDetail.addColumns) !== false) {
+            for (var i = 0, iEnd = rowKeys.length; i < iEnd; i++) {
+                var rowKey = rowKeys[i];
+                if (!this.isPollutingKey(rowKey) &&
+                    !Object.hasOwnProperty.call(columns, rowKey)) {
+                    columns[rowKey] = new Array(this.rowCount);
                 }
-                xAxis.dataMax = Math.max(groupedXData[groupedXData.length - 1], xAxis.dataMax);
             }
         }
-        /**
-         * @private
-         */
-        function anchorPoints(series, groupedXData, xMax) {
-            var options = series.options, dataGroupingOptions = options.dataGrouping, totalRange = (series.currentDataGrouping && series.currentDataGrouping.gapSize);
-            var i;
-            // DataGrouping x-coordinates.
-            if (dataGroupingOptions && series.xData && totalRange && series.groupMap) {
-                var groupedDataLength = groupedXData.length - 1, anchor = dataGroupingOptions.anchor, firstAnchor = pick(dataGroupingOptions.firstAnchor, anchor), lastAnchor = pick(dataGroupingOptions.lastAnchor, anchor);
-                // Anchor points that are not extremes.
-                if (anchor && anchor !== 'start') {
-                    var shiftInterval = (totalRange *
-                        { middle: 0.5, end: 1 }[anchor]);
-                    i = groupedXData.length - 1;
-                    while (i-- && i > 0) {
-                        groupedXData[i] += shiftInterval;
-                    }
-                }
-                // Change the first point position, but only when it is
-                // the first point in the data set not in the current zoom.
-                if (firstAnchor &&
-                    firstAnchor !== 'start' &&
-                    series.xData[0] >= groupedXData[0]) {
-                    var groupStart = series.groupMap[0].start, groupLength = series.groupMap[0].length;
-                    var firstGroupstEnd = void 0;
-                    if (isNumber(groupStart) && isNumber(groupLength)) {
-                        firstGroupstEnd = groupStart + (groupLength - 1);
-                    }
-                    groupedXData[0] = {
-                        middle: groupedXData[0] + 0.5 * totalRange,
-                        end: groupedXData[0] + totalRange,
-                        firstPoint: series.xData[0],
-                        lastPoint: firstGroupstEnd && series.xData[firstGroupstEnd]
-                    }[firstAnchor];
-                }
-                // Change the last point position but only when it is
-                // the last point in the data set not in the current zoom.
-                if (lastAnchor &&
-                    lastAnchor !== 'start' &&
-                    totalRange &&
-                    groupedXData[groupedDataLength] >= xMax - totalRange) {
-                    var lastGroupStart = series.groupMap[series.groupMap.length - 1].start;
-                    groupedXData[groupedDataLength] = {
-                        middle: groupedXData[groupedDataLength] + 0.5 * totalRange,
-                        end: groupedXData[groupedDataLength] + totalRange,
-                        firstPoint: lastGroupStart && series.xData[lastGroupStart],
-                        lastPoint: series.xData[series.xData.length - 1]
-                    }[lastAnchor];
-                }
-            }
-        }
-        /**
-         * For the processed data, calculate the grouped data if needed.
-         *
-         * @private
-         * @function Highcharts.Series#applyGrouping
-         */
-        function applyGrouping(hasExtremesChanged) {
-            var series = this, chart = series.chart, options = series.options, dataGroupingOptions = options.dataGrouping, groupingEnabled = series.allowDG !== false && dataGroupingOptions &&
-                pick(dataGroupingOptions.enabled, chart.options.isStock), visible = (series.visible || !chart.options.chart.ignoreHiddenSeries), lastDataGrouping = this.currentDataGrouping;
-            var currentDataGrouping, croppedData, revertRequireSorting = false;
-            // Data needs to be sorted for dataGrouping
-            if (groupingEnabled && !series.requireSorting) {
-                series.requireSorting = revertRequireSorting = true;
-            }
-            // Skip if skipDataGrouping method returns false or if grouping is disabled
-            // (in that order).
-            var skip = skipDataGrouping(series, hasExtremesChanged) === false || !groupingEnabled;
-            // Revert original requireSorting value if changed
-            if (revertRequireSorting) {
-                series.requireSorting = false;
-            }
-            if (!skip) {
-                series.destroyGroupedData();
-                var processedXData = dataGroupingOptions.groupAll ?
-                    series.xData :
-                    series.processedXData, processedYData = dataGroupingOptions.groupAll ?
-                    series.yData :
-                    series.processedYData, plotSizeX = chart.plotSizeX, xAxis = series.xAxis, ordinal = xAxis.options.ordinal, groupPixelWidth = series.groupPixelWidth;
-                var i = void 0, hasGroupedData = void 0;
-                // Execute grouping if the amount of points is greater than the limit
-                // defined in groupPixelWidth
-                if (groupPixelWidth &&
-                    processedXData &&
-                    processedXData.length &&
-                    plotSizeX) {
-                    hasGroupedData = true;
-                    // Force recreation of point instances in series.translate, #5699
-                    series.isDirty = true;
-                    series.points = null; // #6709
-                    var extremes = xAxis.getExtremes(), xMin = extremes.min, xMax = extremes.max, groupIntervalFactor = (ordinal &&
-                        xAxis.ordinal &&
-                        xAxis.ordinal.getGroupIntervalFactor(xMin, xMax, series)) || 1, interval = (groupPixelWidth * (xMax - xMin) / plotSizeX) *
-                        groupIntervalFactor, groupPositions = xAxis.getTimeTicks(DateTimeAxis.Additions.prototype.normalizeTimeTickInterval(interval, dataGroupingOptions.units ||
-                        DataGroupingDefaults.units), 
-                    // Processed data may extend beyond axis (#4907)
-                    Math.min(xMin, processedXData[0]), Math.max(xMax, processedXData[processedXData.length - 1]), xAxis.options.startOfWeek, processedXData, series.closestPointRange), groupedData = seriesProto.groupData.apply(series, [
-                        processedXData,
-                        processedYData,
-                        groupPositions,
-                        dataGroupingOptions.approximation
-                    ]);
-                    var groupedXData = groupedData.groupedXData, groupedYData = groupedData.groupedYData, gapSize = 0;
-                    // The smoothed option is deprecated, instead, there is a fallback
-                    // to the new anchoring mechanism. #12455.
-                    if (dataGroupingOptions &&
-                        dataGroupingOptions.smoothed &&
-                        groupedXData.length) {
-                        dataGroupingOptions.firstAnchor = 'firstPoint';
-                        dataGroupingOptions.anchor = 'middle';
-                        dataGroupingOptions.lastAnchor = 'lastPoint';
-                        error(32, false, chart, {
-                            'dataGrouping.smoothed': 'use dataGrouping.anchor'
-                        });
-                    }
-                    anchorPoints(series, groupedXData, xMax);
-                    // Record what data grouping values were used
-                    for (i = 1; i < groupPositions.length; i++) {
-                        // The grouped gapSize needs to be the largest distance between
-                        // the group to capture varying group sizes like months or DST
-                        // crossing (#10000). Also check that the gap is not at the
-                        // start of a segment.
-                        if (!groupPositions.info.segmentStarts ||
-                            groupPositions.info.segmentStarts.indexOf(i) === -1) {
-                            gapSize = Math.max(groupPositions[i] - groupPositions[i - 1], gapSize);
-                        }
-                    }
-                    currentDataGrouping = groupPositions.info;
-                    currentDataGrouping.gapSize = gapSize;
-                    series.closestPointRange = groupPositions.info.totalRange;
-                    series.groupMap = groupedData.groupMap;
-                    if (visible) {
-                        adjustExtremes(xAxis, groupedXData);
-                    }
-                    // We calculated all group positions but we should render
-                    // only the ones within the visible range
-                    if (dataGroupingOptions.groupAll) {
-                        // Keep the reference to all grouped points
-                        // for further calculation (eg. heikinashi).
-                        series.allGroupedData = groupedYData;
-                        croppedData = series.cropData(groupedXData, groupedYData, xAxis.min, xAxis.max, 1 // Ordinal xAxis will remove left-most points otherwise
-                        );
-                        groupedXData = croppedData.xData;
-                        groupedYData = croppedData.yData;
-                        series.cropStart = croppedData.start; // #15005
-                    }
-                    // Set series props
-                    series.processedXData = groupedXData;
-                    series.processedYData = groupedYData;
+        ;(0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.objectEach)(columns, function (column, columnId) {
+            if (column) {
+                if (insert) {
+                    column = DataTableCore_splice(column, rowIndex, 0, true, [row[columnId]]).array;
                 }
                 else {
-                    series.groupMap = null;
+                    column[rowIndex] =
+                        // Preserve explicit null and undefined but fall back
+                        // to existing value if the new row does not have the
+                        // key
+                        columnId in row ?
+                            row[columnId] :
+                            column[rowIndex];
                 }
-                series.hasGroupedData = hasGroupedData;
-                series.currentDataGrouping = currentDataGrouping;
-                series.preventGraphAnimation =
-                    (lastDataGrouping && lastDataGrouping.totalRange) !==
-                        (currentDataGrouping && currentDataGrouping.totalRange);
+                columns[columnId] = column;
             }
+        });
+        this.applyRowCount(Math.max(indexRowCount, this.rowCount));
+        if (!(eventDetail === null || eventDetail === void 0 ? void 0 : eventDetail.silent)) {
+            (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.fireEvent)(this, 'afterSetRows', { rowIndex: rowIndex });
+            this.versionTag = (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.uniqueKey)();
         }
-        /**
-         * @private
-         */
-        function compose(SeriesClass) {
-            var PointClass = SeriesClass.prototype.pointClass;
-            if (U.pushUnique(composedMembers, PointClass)) {
-                // Override point prototype to throw a warning when trying to update
-                // grouped points.
-                addEvent(PointClass, 'update', function () {
-                    if (this.dataGroup) {
-                        error(24, false, this.series.chart);
-                        return false;
-                    }
-                });
-            }
-            if (U.pushUnique(composedMembers, SeriesClass)) {
-                addEvent(SeriesClass, 'afterSetOptions', onAfterSetOptions);
-                addEvent(SeriesClass, 'destroy', destroyGroupedData);
-                extend(SeriesClass.prototype, {
-                    applyGrouping: applyGrouping,
-                    destroyGroupedData: destroyGroupedData,
-                    generatePoints: generatePoints,
-                    getDGApproximation: getDGApproximation,
-                    groupData: groupData
-                });
-            }
+    };
+    /**
+     * Returns the modified (clone) or the original data table if the modified
+     * one does not exist.
+     *
+     * @return {Highcharts.DataTable}
+     * The modified (clone) or the original data table.
+     */
+    DataTableCore.prototype.getModified = function () {
+        return this.modified || this;
+    };
+    return DataTableCore;
+}());
+/* *
+ *
+ *  Default Export
+ *
+ * */
+/* harmony default export */ var Data_DataTableCore = (DataTableCore);
+/* *
+ *
+ *  API Declarations
+ *
+ * */
+/**
+ * A collection of data table columns defined by a object where the key is the
+ * column ID and the value is an array of the column values. Typed arrays are
+ * supported.
+ *
+ * @type {Highcharts.DataTableColumnCollection|undefined}
+ * @apioption dataTable.columns
+ */
+/**
+ * Custom ID to identify the new DataTable instance.
+ *
+ * @type {string|undefined}
+ * @apioption dataTable.id
+ */
+/**
+ * A typed array.
+ * @typedef {Int8Array|Uint8Array|Uint8ClampedArray|Int16Array|Uint16Array|Int32Array|Uint32Array|Float32Array|Float64Array} Highcharts.TypedArray
+ */ /**
+* A column of values in a data table.
+* @typedef {Array<boolean|null|number|string|undefined>|Highcharts.TypedArray} Highcharts.DataTableColumn
+*/ /**
+* A collection of data table columns defined by a object where the key is the
+* column ID and the value is an array of the column values. Typed arrays are
+* supported.
+* @typedef {Record<string, Highcharts.DataTableColumn>} Highcharts.DataTableColumnCollection
+*/
+/**
+ * Options for the `DataTable` or `DataTableCore` classes.
+ * @interface Highcharts.DataTableOptionsObject
+ */ /**
+* The column options for the data table. The columns are defined by an object
+* where the key is the column ID and the value is an array of the column
+* values.
+*
+* @name Highcharts.DataTableOptionsObject.columns
+* @type {Highcharts.DataTableColumnCollection|undefined}
+*/ /**
+* Custom ID to identify the new DataTable instance.
+*
+* @name Highcharts.DataTableOptionsObject.id
+* @type {string|undefined}
+*/
+(''); // Keeps doclets above in JS file
+
+;// ./code/es5/es-modules/Core/Axis/DateTimeAxis.js
+/* *
+ *
+ *  (c) 2010-2026 Highsoft AS
+ *  Author: Torstein Hønsi
+ *
+ *  Integration of this software requires a license.
+ *  - For commercial use, see www.highcharts.com/license
+ *  - For non-commercial, see www.highcharts.com/license-eula
+ *
+ *
+ * */
+
+
+var composed = (highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_default()).composed;
+
+
+/* *
+ *
+ *  Composition
+ *
+ * */
+var DateTimeAxis;
+(function (DateTimeAxis) {
+    /* *
+     *
+     *  Declarations
+     *
+     * */
+    /* *
+     *
+     *  Functions
+     *
+     * */
+    /**
+     * Extends axis class with date and time support.
+     * @internal
+     */
+    function compose(AxisClass) {
+        if ((0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.pushUnique)(composed, 'Axis.DateTime')) {
+            var axisProto = AxisClass.prototype;
+            axisProto.getTimeTicks = getTimeTicks;
+            (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.addEvent)(AxisClass, 'afterSetType', onAfterSetType);
         }
-        /**
-         * Destroy the grouped data points. #622, #740
-         * @private
-         */
-        function destroyGroupedData() {
-            // Clear previous groups
-            if (this.groupedData) {
-                this.groupedData.forEach(function (point, i) {
-                    if (point) {
-                        this.groupedData[i] = point.destroy ?
-                            point.destroy() : null;
-                    }
-                }, this);
-                // Clears all:
-                // - `this.groupedData`
-                // - `this.points`
-                // - `preserve` object in series.update()
-                this.groupedData.length = 0;
-            }
+        return AxisClass;
+    }
+    DateTimeAxis.compose = compose;
+    /**
+     * Set the tick positions to a time unit that makes sense, for example
+     * on the first of each month or on every Monday. Return an array with
+     * the time positions. Used in datetime axes as well as for grouping
+     * data on a datetime axis.
+     *
+     * @internal
+     * @function Highcharts.Axis#getTimeTicks
+     */
+    function getTimeTicks() {
+        return this.chart.time.getTimeTicks.apply(this.chart.time, arguments);
+    }
+    /** @internal */
+    function onAfterSetType() {
+        if (this.type !== 'datetime') {
+            this.dateTime = void 0;
+            return;
         }
-        /**
-         * Override the generatePoints method by adding a reference to grouped data
-         * @private
-         */
-        function generatePoints() {
-            baseGeneratePoints.apply(this);
-            // Record grouped data in order to let it be destroyed the next time
-            // processData runs
-            this.destroyGroupedData(); // #622
-            this.groupedData = this.hasGroupedData ? this.points : null;
+        if (!this.dateTime) {
+            this.dateTime = new Additions(this);
         }
-        /**
-         * Set default approximations to the prototypes if present. Properties are
-         * inherited down. Can be overridden for individual series types.
-         * @private
-         */
-        function getDGApproximation() {
-            if (this.is('arearange')) {
-                return 'range';
-            }
-            if (this.is('ohlc')) {
-                return 'ohlc';
-            }
-            if (this.is('hlc')) {
-                return 'hlc';
-            }
-            if (this.is('column')) {
-                return 'sum';
-            }
-            return 'average';
+    }
+    /* *
+     *
+     *  Classes
+     *
+     * */
+    /** @internal */
+    var Additions = /** @class */ (function () {
+            /* *
+             *
+             *  Constructors
+             *
+             * */
+            function Additions(axis) {
+                this.axis = axis;
         }
-        /**
-         * Highcharts Stock only. Takes parallel arrays of x and y data and groups the
-         * data into intervals defined by groupPositions, a collection of starting x
-         * values for each group.
+        /* *
          *
-         * @product highstock
+         *  Functions
          *
-         * @function Highcharts.Series#groupData
-         * @param {Array<number>} xData
-         *        Parallel array of x data.
-         * @param {Array<(number|null|undefined)>|Array<Array<(number|null|undefined)>>} yData
-         *        Parallel array of y data.
-         * @param {Array<number>} groupPositions
-         *        Group positions.
-         * @param {string|Function} [approximation]
-         *        Approximation to use.
-         * @return {Highcharts.DataGroupingResultObject}
-         *         Mapped groups.
+         * */
+        /**
+         * Get a normalized tick interval for dates. Returns a configuration
+         * object with unit range (interval), count and name. Used to prepare
+         * data for `getTimeTicks`. Previously this logic was part of
+         * getTimeTicks, but as `getTimeTicks` now runs of segments in stock
+         * charts, the normalizing logic was extracted in order to prevent it
+         * for running over again for each segment having the same interval.
+         * #662, #697.
+         * @internal
          */
-        function groupData(xData, yData, groupPositions, approximation) {
-            var series = this, data = series.data, dataOptions = series.options && series.options.data, groupedXData = [], groupedYData = [], groupMap = [], dataLength = xData.length, 
-            // when grouping the fake extended axis for panning,
-            // we don't need to consider y
-            handleYData = !!yData, values = [], pointArrayMap = series.pointArrayMap, pointArrayMapLength = pointArrayMap && pointArrayMap.length, extendedPointArrayMap = ['x'].concat(pointArrayMap || ['y']), groupAll = (this.options.dataGrouping &&
-                this.options.dataGrouping.groupAll);
-            var pointX, pointY, groupedY, pos = 0, start = 0;
-            var approximationFn = (typeof approximation === 'function' ?
-                approximation :
-                approximation && ApproximationRegistry[approximation] ?
-                    ApproximationRegistry[approximation] :
-                    ApproximationRegistry[(series.getDGApproximation && series.getDGApproximation() ||
-                        'average')]);
-            // Calculate values array size from pointArrayMap length
-            if (pointArrayMapLength) {
-                var len = pointArrayMap.length;
-                while (len--) {
-                    values.push([]);
-                }
-            }
-            else {
-                values.push([]);
-            }
-            var valuesLen = pointArrayMapLength || 1;
-            for (var i = 0; i <= dataLength; i++) {
-                // Start with the first point within the X axis range (#2696)
-                if (xData[i] < groupPositions[0]) {
-                    continue; // with next point
-                }
-                // when a new group is entered, summarize and initialize
-                // the previous group
-                while ((typeof groupPositions[pos + 1] !== 'undefined' &&
-                    xData[i] >= groupPositions[pos + 1]) ||
-                    i === dataLength) { // get the last group
-                    // get group x and y
-                    pointX = groupPositions[pos];
-                    series.dataGroupInfo = {
-                        start: groupAll ? start : (series.cropStart + start),
-                        length: values[0].length
-                    };
-                    groupedY = approximationFn.apply(series, values);
-                    // By default, let options of the first grouped point be passed over
-                    // to the grouped point. This allows preserving properties like
-                    // `name` and `color` or custom properties. Implementers can
-                    // override this from the approximation function, where they can
-                    // write custom options to `this.dataGroupInfo.options`.
-                    if (series.pointClass && !defined(series.dataGroupInfo.options)) {
-                        // Convert numbers and arrays into objects
-                        series.dataGroupInfo.options = merge(series.pointClass.prototype
-                            .optionsToObject.call({ series: series }, series.options.data[series.cropStart + start]));
-                        // Make sure the raw data (x, y, open, high etc) is not copied
-                        // over and overwriting approximated data.
-                        extendedPointArrayMap.forEach(function (key) {
-                            delete series.dataGroupInfo.options[key];
-                        });
-                    }
-                    // push the grouped data
-                    if (typeof groupedY !== 'undefined') {
-                        groupedXData.push(pointX);
-                        groupedYData.push(groupedY);
-                        groupMap.push(series.dataGroupInfo);
-                    }
-                    // reset the aggregate arrays
-                    start = i;
-                    for (var j = 0; j < valuesLen; j++) {
-                        values[j].length = 0; // faster than values[j] = []
-                        values[j].hasNulls = false;
-                    }
-                    // Advance on the group positions
-                    pos += 1;
-                    // don't loop beyond the last group
-                    if (i === dataLength) {
+        Additions.prototype.normalizeTimeTickInterval = function (tickInterval, unitsOption) {
+            var units = (unitsOption || [[
+                        // Unit name
+                        'millisecond',
+                        // Allowed multiples
+                        [1, 2, 5, 10, 20, 25, 50, 100, 200, 500]
+                    ],
+                [
+                        'second',
+                        [1, 2, 5, 10, 15, 30]
+                    ],
+                [
+                        'minute',
+                        [1, 2, 5, 10, 15, 30]
+                    ],
+                [
+                        'hour',
+                        [1, 2, 3, 4, 6, 8, 12]
+                    ],
+                [
+                        'day',
+                        [1, 2]
+                    ],
+                [
+                        'week',
+                        [1, 2]
+                    ],
+                [
+                        'month',
+                        [1, 2, 3, 4, 6]
+                    ],
+                [
+                        'year',
+                        null
+                    ]]);
+            var unit = units[units.length - 1], // Default unit is years
+                interval = highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.timeUnits[unit[0]],
+                multiples = unit[1],
+                i,
+                match;
+            // Loop through the units to find the one that best fits the
+            // tickInterval
+            for (i = 0; i < units.length; i++) {
+                unit = units[i];
+                interval = highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.timeUnits[unit[0]];
+                multiples = unit[1];
+                if (units[i + 1]) {
+                    // `lessThan` is in the middle between the highest multiple
+                    // and the next unit.
+                    var lessThan = (interval *
+                            multiples[multiples.length - 1] +
+                            highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.timeUnits[units[i + 1][0]]) / 2;
+                    // Break and keep the current unit
+                    if (tickInterval <= lessThan) {
+                        match = lessThan / tickInterval;
                         break;
                     }
                 }
-                // break out
-                if (i === dataLength) {
-                    break;
-                }
-                // for each raw data point, push it to an array that contains all values
-                // for this specific group
-                if (pointArrayMap) {
-                    var index = (series.options.dataGrouping &&
-                        series.options.dataGrouping.groupAll ?
-                        i : series.cropStart + i), point = (data && data[index]) ||
-                        series.pointClass.prototype.applyOptions.apply({
-                            series: series
-                        }, [dataOptions[index]]);
-                    var val = void 0;
-                    for (var j = 0; j < pointArrayMapLength; j++) {
-                        val = point[pointArrayMap[j]];
-                        if (isNumber(val)) {
-                            values[j].push(val);
-                        }
-                        else if (val === null) {
-                            values[j].hasNulls = true;
-                        }
-                    }
-                }
-                else {
-                    pointY = handleYData ? yData[i] : null;
-                    if (isNumber(pointY)) {
-                        values[0].push(pointY);
-                    }
-                    else if (pointY === null) {
-                        values[0].hasNulls = true;
-                    }
-                }
             }
+            // Prevent 2.5 years intervals, though 25, 250 etc. are allowed
+            if (interval === highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.timeUnits.year && tickInterval < 5 * interval) {
+                multiples = [1, 2, 5];
+            }
+            // Get the count
+            var count = (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.normalizeTickInterval)(tickInterval / interval, multiples, unit[0] === 'year' ? // #1913, #2360
+                    Math.max((0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.getMagnitude)(tickInterval / interval), 1) :
+                    1);
             return {
-                groupedXData: groupedXData,
-                groupedYData: groupedYData,
-                groupMap: groupMap
+                unitRange: interval,
+                count: count,
+                unitName: unit[0],
+                match: match
             };
-        }
+        };
         /**
-         * Handle default options for data grouping. This must be set at runtime because
-         * some series types are defined after this.
-         * @private
+         * Get the best date format for a specific X value based on the closest
+         * point range on the axis.
+         *
+         * @internal
          */
-        function onAfterSetOptions(e) {
-            var options = e.options, type = this.type, plotOptions = this.chart.options.plotOptions, 
-            // External series, for example technical indicators should also inherit
-            // commonOptions which are not available outside this module
-            baseOptions = (this.useCommonDataGrouping &&
-                DataGroupingDefaults.common), seriesSpecific = DataGroupingDefaults.seriesSpecific;
-            var defaultOptions = D.defaultOptions.plotOptions[type].dataGrouping;
-            if (plotOptions && (seriesSpecific[type] || baseOptions)) { // #1284
-                var rangeSelector = this.chart.rangeSelector;
-                if (!defaultOptions) {
-                    defaultOptions = merge(DataGroupingDefaults.common, seriesSpecific[type]);
-                }
-                options.dataGrouping = merge(baseOptions, defaultOptions, plotOptions.series && plotOptions.series.dataGrouping, // #1228
-                // Set by the StockChart constructor:
-                plotOptions[type].dataGrouping, this.userOptions.dataGrouping, !options.isInternal &&
-                    rangeSelector &&
-                    isNumber(rangeSelector.selected) &&
-                    rangeSelector.buttonOptions[rangeSelector.selected].dataGrouping);
+        Additions.prototype.getXDateFormat = function (x, dateTimeLabelFormats) {
+            var axis = this.axis,
+                time = axis.chart.time;
+            return axis.closestPointRange ?
+                time.getDateFormat(axis.closestPointRange, x, axis.options.startOfWeek, dateTimeLabelFormats) ||
+                    // #2546, 2581
+                    time.resolveDTLFormat(dateTimeLabelFormats.year).main :
+                time.resolveDTLFormat(dateTimeLabelFormats.day).main;
+        };
+        return Additions;
+    }());
+    DateTimeAxis.Additions = Additions;
+})(DateTimeAxis || (DateTimeAxis = {}));
+/* *
+ *
+ *  Default Export
+ *
+ * */
+/* harmony default export */ var Axis_DateTimeAxis = (DateTimeAxis);
+
+// EXTERNAL MODULE: external {"amd":["highcharts/highcharts","SeriesRegistry"],"commonjs":["highcharts","SeriesRegistry"],"commonjs2":["highcharts","SeriesRegistry"],"root":["Highcharts","SeriesRegistry"]}
+var highcharts_SeriesRegistry_commonjs_highcharts_SeriesRegistry_commonjs2_highcharts_SeriesRegistry_root_Highcharts_SeriesRegistry_ = __webpack_require__(512);
+var highcharts_SeriesRegistry_commonjs_highcharts_SeriesRegistry_commonjs2_highcharts_SeriesRegistry_root_Highcharts_SeriesRegistry_default = /*#__PURE__*/__webpack_require__.n(highcharts_SeriesRegistry_commonjs_highcharts_SeriesRegistry_commonjs2_highcharts_SeriesRegistry_root_Highcharts_SeriesRegistry_);
+;// ./code/es5/es-modules/Extensions/DataGrouping/DataGroupingSeriesComposition.js
+/* *
+ *
+ *  (c) 2010-2026 Highsoft AS
+ *  Author: Torstein Hønsi
+ *
+ *  Integration of this software requires a license.
+ *  - For commercial use, see www.highcharts.com/license
+ *  - For non-commercial, see www.highcharts.com/license-eula
+ *
+ *
+ * */
+
+
+
+
+
+
+
+var seriesProto = (highcharts_SeriesRegistry_commonjs_highcharts_SeriesRegistry_commonjs2_highcharts_SeriesRegistry_root_Highcharts_SeriesRegistry_default()).series.prototype;
+
+
+/* *
+ *
+ *  Constants
+ *
+ * */
+var baseGeneratePoints = seriesProto.generatePoints;
+/* *
+ *
+ *  Functions
+ *
+ * */
+/** @internal */
+function adjustExtremes(xAxis, groupedXData) {
+    // Make sure the X axis extends to show the first group (#2533)
+    // But only for visible series (#5493, #6393)
+    if ((0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.defined)(groupedXData[0]) &&
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(xAxis.min) &&
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(xAxis.dataMin) &&
+        groupedXData[0] < xAxis.min) {
+        if ((!(0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.defined)(xAxis.options.min) &&
+            xAxis.min <= xAxis.dataMin) ||
+            xAxis.min === xAxis.dataMin) {
+            xAxis.min = Math.min(groupedXData[0], xAxis.min);
+        }
+        xAxis.dataMin = Math.min(groupedXData[0], xAxis.dataMin);
+    }
+    // When the last anchor set, change the extremes that
+    // the last point is visible (#12455).
+    if ((0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.defined)(groupedXData[groupedXData.length - 1]) &&
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(xAxis.max) &&
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(xAxis.dataMax) &&
+        groupedXData[groupedXData.length - 1] > xAxis.max) {
+        if ((!(0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.defined)(xAxis.options.max) &&
+            (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(xAxis.dataMax) &&
+            xAxis.max >= xAxis.dataMax) || xAxis.max === xAxis.dataMax) {
+            xAxis.max = Math.max(groupedXData[groupedXData.length - 1], xAxis.max);
+        }
+        xAxis.dataMax = Math.max(groupedXData[groupedXData.length - 1], xAxis.dataMax);
+    }
+}
+/** @internal */
+function anchorPoints(series, groupedXData, xMax) {
+    var options = series.options,
+        dataGroupingOptions = options.dataGrouping,
+        totalRange = (series.currentDataGrouping && series.currentDataGrouping.gapSize),
+        xData = series.getColumn('x');
+    if (!(dataGroupingOptions &&
+        xData.length &&
+        totalRange &&
+        series.groupMap)) {
+        return;
+    }
+    var groupedDataLastIndex = groupedXData.length - 1,
+        anchor = dataGroupingOptions.anchor,
+        firstAnchor = dataGroupingOptions.firstAnchor,
+        lastAnchor = dataGroupingOptions.lastAnchor;
+    var anchorIndexIterator = groupedXData.length - 1,
+        anchorFirstIndex = 0;
+    // Change the first point position, but only when it is
+    // the first point in the data set not in the current zoom.
+    if (firstAnchor && xData[0] >= groupedXData[0]) {
+        anchorFirstIndex++;
+        var groupStart = series.groupMap[0].start,
+            groupLength = series.groupMap[0].length;
+        var firstGroupEnd = void 0;
+        if ((0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(groupStart) && (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(groupLength)) {
+            firstGroupEnd = groupStart + (groupLength - 1);
+        }
+        groupedXData[0] = {
+            start: groupedXData[0],
+            middle: groupedXData[0] + 0.5 * totalRange,
+            end: groupedXData[0] + totalRange,
+            firstPoint: xData[0],
+            lastPoint: firstGroupEnd && xData[firstGroupEnd]
+        }[firstAnchor];
+    }
+    // Change the last point position but only when it is
+    // the last point in the data set not in the current zoom,
+    // or if it is not the 1st point simultaneously.
+    if (groupedDataLastIndex > 0 &&
+        lastAnchor &&
+        totalRange &&
+        groupedXData[groupedDataLastIndex] >= xMax - totalRange) {
+        anchorIndexIterator--;
+        var lastGroupStart = series.groupMap[series.groupMap.length - 1].start;
+        groupedXData[groupedDataLastIndex] = {
+            start: groupedXData[groupedDataLastIndex],
+            middle: groupedXData[groupedDataLastIndex] + 0.5 * totalRange,
+            end: groupedXData[groupedDataLastIndex] + totalRange,
+            firstPoint: lastGroupStart && xData[lastGroupStart],
+            lastPoint: xData[xData.length - 1]
+        }[lastAnchor];
+    }
+    if (anchor && anchor !== 'start') {
+        var shiftInterval = (totalRange *
+                { middle: 0.5,
+            end: 1 }[anchor]);
+        // Anchor the rest of the points apart from the ones, that were
+        // previously moved.
+        while (anchorIndexIterator >= anchorFirstIndex) {
+            groupedXData[anchorIndexIterator] += shiftInterval;
+            anchorIndexIterator--;
+        }
+    }
+}
+/**
+ * For the processed data, calculate the grouped data if needed.
+ *
+ * @internal
+ * @function Highcharts.Series#applyGrouping
+ */
+function DataGroupingSeriesComposition_applyGrouping(hasExtremesChanged) {
+    var _a;
+    var series = this,
+        chart = series.chart,
+        options = series.options,
+        dataGroupingOptions = options.dataGrouping,
+        groupingEnabled = series.allowDG !== false && dataGroupingOptions &&
+            ((_a = dataGroupingOptions.enabled) !== null && _a !== void 0 ? _a : chart.options.isStock),
+        reserveSpace = series.reserveSpace(),
+        lastDataGrouping = this.currentDataGrouping;
+    var currentDataGrouping,
+        croppedData,
+        revertRequireSorting = false;
+    // Data needs to be sorted for dataGrouping
+    if (groupingEnabled && !series.requireSorting) {
+        series.requireSorting = revertRequireSorting = true;
+    }
+    // Skip if skipDataGrouping method returns false or if grouping is disabled
+    // (in that order).
+    var skip = skipDataGrouping(series,
+        hasExtremesChanged) === false || !groupingEnabled;
+    // Revert original requireSorting value if changed
+    if (revertRequireSorting) {
+        series.requireSorting = false;
+    }
+    if (skip) {
+        return;
+    }
+    series.destroyGroupedData();
+    var table = dataGroupingOptions.groupAll ?
+            series.dataTable :
+            series.dataTable.getModified() || series.dataTable,
+        processedXData = series.getColumn('x', !dataGroupingOptions.groupAll),
+        xData = processedXData,
+        plotSizeX = chart.plotSizeX,
+        xAxis = series.xAxis,
+        extremes = xAxis.getExtremes(),
+        ordinal = xAxis.options.ordinal,
+        groupPixelWidth = series.groupPixelWidth;
+    var i,
+        hasGroupedData;
+    // Execute grouping if the amount of points is greater than the limit
+    // defined in groupPixelWidth
+    if (groupPixelWidth &&
+        xData &&
+        table.rowCount &&
+        plotSizeX &&
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(extremes.min)) {
+        hasGroupedData = true;
+        // Force recreation of point instances in series.translate, #5699
+        series.isDirty = true;
+        series.points = null; // #6709
+        var xMin = extremes.min,
+            xMax = extremes.max,
+            groupIntervalFactor = (ordinal &&
+                xAxis.ordinal &&
+                xAxis.ordinal.getGroupIntervalFactor(xMin,
+            xMax,
+            series)) || 1,
+            interval = (groupPixelWidth * (xMax - xMin) / plotSizeX) *
+                groupIntervalFactor,
+            groupPositions = xAxis.getTimeTicks(Axis_DateTimeAxis.Additions.prototype.normalizeTimeTickInterval(interval,
+            dataGroupingOptions.units ||
+                DataGrouping_DataGroupingDefaults.units), 
+            // Processed data may extend beyond axis (#4907)
+            Math.min(xMin,
+            xData[0]),
+            Math.max(xMax,
+            xData[xData.length - 1]),
+            xAxis.options.startOfWeek,
+            processedXData,
+            series.closestPointRange),
+            groupedData = seriesProto.groupData.apply(series,
+            [
+                table,
+                groupPositions,
+                dataGroupingOptions.approximation
+            ]);
+        var modified = groupedData.modified,
+            groupedXData = modified.getColumn('x',
+            true),
+            gapSize = 0;
+        // The smoothed option is deprecated, instead, there is a fallback
+        // to the new anchoring mechanism. #12455.
+        if ((dataGroupingOptions === null || dataGroupingOptions === void 0 ? void 0 : dataGroupingOptions.smoothed) &&
+            modified.rowCount) {
+            dataGroupingOptions.firstAnchor = 'firstPoint';
+            dataGroupingOptions.anchor = 'middle';
+            dataGroupingOptions.lastAnchor = 'lastPoint';
+            (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.error)(32, false, chart, {
+                'dataGrouping.smoothed': 'use dataGrouping.anchor'
+            });
+        }
+        // Record what data grouping values were used
+        for (i = 1; i < groupPositions.length; i++) {
+            // The grouped gapSize needs to be the largest distance between
+            // the group to capture varying group sizes like months or DST
+            // crossing (#10000). Also check that the gap is not at the
+            // start of a segment.
+            if (!groupPositions.info.segmentStarts ||
+                groupPositions.info.segmentStarts.indexOf(i) === -1) {
+                gapSize = Math.max(groupPositions[i] - groupPositions[i - 1], gapSize);
             }
         }
-        /**
-         * @private
-         */
-        function skipDataGrouping(series, force) {
-            return !(series.isCartesian &&
-                !series.isDirty &&
-                !series.xAxis.isDirty &&
-                !series.yAxis.isDirty &&
-                !force);
+        currentDataGrouping = groupPositions.info;
+        currentDataGrouping.gapSize = gapSize;
+        series.closestPointRange = groupPositions.info.totalRange;
+        series.groupMap = groupedData.groupMap;
+        series.currentDataGrouping = currentDataGrouping;
+        anchorPoints(series, groupedXData || [], xMax);
+        if (reserveSpace && groupedXData) {
+            adjustExtremes(xAxis, groupedXData);
         }
-        /* *
-         *
-         *  Default Export
-         *
-         * */
-        var DataGroupingSeriesComposition = {
-            compose: compose,
+        // We calculated all group positions but we should render only the ones
+        // within the visible range
+        if (dataGroupingOptions.groupAll) {
+            // Keep the reference to all grouped points for further calculation,
+            // used in Heikin-Ashi and hollow candlestick series.
+            series.allGroupedTable = modified;
+            croppedData = series.cropData(modified, xAxis.min || 0, xAxis.max || 0);
+            modified = croppedData.modified;
+            groupedXData = modified.getColumn('x');
+            series.cropStart = croppedData.start; // #15005
+        }
+        // Set the modified table
+        series.dataTable.modified = modified;
+    }
+    else {
+        series.groupMap = void 0;
+        series.currentDataGrouping = void 0;
+    }
+    series.hasGroupedData = hasGroupedData;
+    series.preventGraphAnimation =
+        (lastDataGrouping && lastDataGrouping.totalRange) !==
+            (currentDataGrouping && currentDataGrouping.totalRange);
+}
+/** @internal */
+function DataGroupingSeriesComposition_compose(SeriesClass) {
+    var seriesProto = SeriesClass.prototype;
+    if (!seriesProto.applyGrouping) {
+        var PointClass = SeriesClass.prototype.pointClass;
+        // Override point prototype to throw a warning when trying to update
+        // grouped points.
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.addEvent)(PointClass, 'update', function () {
+            if (this.dataGroup) {
+                (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.error)(24, false, this.series.chart);
+                return false;
+            }
+        });
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.addEvent)(SeriesClass, 'afterSetOptions', onAfterSetOptions);
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.addEvent)(SeriesClass, 'destroy', destroyGroupedData);
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.extend)(seriesProto, {
+            applyGrouping: DataGroupingSeriesComposition_applyGrouping,
+            destroyGroupedData: destroyGroupedData,
+            generatePoints: generatePoints,
+            getDGApproximation: getDGApproximation,
             groupData: groupData
-        };
-
-        return DataGroupingSeriesComposition;
-    });
-    _registerModule(_modules, 'Extensions/DataGrouping/DataGrouping.js', [_modules['Extensions/DataGrouping/DataGroupingAxisComposition.js'], _modules['Extensions/DataGrouping/DataGroupingDefaults.js'], _modules['Extensions/DataGrouping/DataGroupingSeriesComposition.js'], _modules['Core/FormatUtilities.js'], _modules['Core/Utilities.js']], function (DataGroupingAxisComposition, DataGroupingDefaults, DataGroupingSeriesComposition, F, U) {
-        /* *
-         *
-         *  (c) 2010-2021 Torstein Honsi
-         *
-         *  License: www.highcharts.com/license
-         *
-         *  !!!!!!! SOURCE GETS TRANSPILED BY TYPESCRIPT. EDIT TS FILE ONLY. !!!!!!!
-         *
-         * */
-        var format = F.format;
-        var addEvent = U.addEvent, extend = U.extend, isNumber = U.isNumber;
-        /* *
-         *
-         *  Constants
-         *
-         * */
-        var composedMembers = [];
-        /* *
-         *
-         *  Functions
-         *
-         * */
-        /**
-         * @private
-         */
-        function compose(AxisClass, SeriesClass, TooltipClass) {
-            DataGroupingAxisComposition.compose(AxisClass);
-            DataGroupingSeriesComposition.compose(SeriesClass);
-            if (TooltipClass &&
-                U.pushUnique(composedMembers, TooltipClass)) {
-                addEvent(TooltipClass, 'headerFormatter', onTooltipHeaderFormatter);
+        });
+    }
+}
+/**
+ * Destroy the grouped data points. #622, #740
+ * @internal
+ */
+function destroyGroupedData() {
+    // Clear previous groups
+    if (this.groupedData) {
+        this.groupedData.forEach(function (point, i) {
+            if (point) {
+                this.groupedData[i] = point.destroy ?
+                    point.destroy() : null;
+            }
+        }, this);
+        // Clears all:
+        // - `this.groupedData`
+        // - `this.points`
+        // - `preserve` object in series.update()
+        this.groupedData.length = 0;
+        delete this.allGroupedTable;
+    }
+}
+/**
+ * Override the generatePoints method by adding a reference to grouped data
+ * @internal
+ */
+function generatePoints() {
+    baseGeneratePoints.apply(this);
+    // Record grouped data in order to let it be destroyed the next time
+    // processData runs
+    this.destroyGroupedData(); // #622
+    this.groupedData = this.hasGroupedData ? this.points : null;
+}
+/**
+ * Set default approximations to the prototypes if present. Properties are
+ * inherited down. Can be overridden for individual series types.
+ * @internal
+ */
+function getDGApproximation() {
+    if (this.is('arearange')) {
+        return 'range';
+    }
+    if (this.is('ohlc')) {
+        return 'ohlc';
+    }
+    if (this.is('hlc')) {
+        return 'hlc';
+    }
+    if (
+    // #18974, default approximation for cumulative
+    // should be `sum` when `dataGrouping` is enabled
+    this.is('column') ||
+        this.options.cumulative) {
+        return 'sum';
+    }
+    return 'average';
+}
+/**
+ * Highcharts Stock only. Takes parallel arrays of x and y data and groups the
+ * data into intervals defined by groupPositions, a collection of starting x
+ * values for each group.
+ *
+ * @product highstock
+ *
+ * @function Highcharts.Series#groupData
+ * @param {Highcharts.DataTable} table
+ *        The series data table.
+ * @param {Array<number>} groupPositions
+ *        Group positions.
+ * @param {string|Function} [approximation]
+ *        Approximation to use.
+ * @return {Highcharts.DataGroupingResultObject}
+ *         Mapped groups.
+ */
+function groupData(table, groupPositions, approximation) {
+    var _a,
+        _b;
+    var xData = (table === this.dataTable) ?
+            // If the table is the series dataTable, get the cached x data
+            // to avoid undefined x values from the data table.
+            this.getColumn('x') :
+            table.getColumn('x', true), yData = table.getColumn('y', true), series = this, topTable = series.dataTable, cropStart = series.cropStart || 0, data = series.data, dataOptions = (_a = series.options) === null || _a === void 0 ? void 0 : _a.data, groupedXData = [], modified = new Data_DataTableCore(), groupMap = [], dataLength = table.rowCount, 
+        // When grouping the fake extended axis for panning, we don't need to
+        // consider y
+        handleYData = !!yData, values = [], pointArrayMap = series.pointArrayMap, pointArrayMapLength = pointArrayMap && pointArrayMap.length, extendedPointArrayMap = ['x'].concat(pointArrayMap || ['y']), 
+        // Data columns to be applied to the modified data table at the end
+        valueColumns = (pointArrayMap || ['y']).map(function () { return []; }), groupAll = (_b = this.options.dataGrouping) === null || _b === void 0 ? void 0 : _b.groupAll;
+    var pointX,
+        pointY,
+        groupedY,
+        pos = 0,
+        start = 0;
+    var approximationFn = (typeof approximation === 'function' ?
+            approximation :
+            approximation && DataGrouping_ApproximationRegistry[approximation] ?
+                DataGrouping_ApproximationRegistry[approximation] :
+                DataGrouping_ApproximationRegistry[(series.getDGApproximation && series.getDGApproximation() ||
+                    'average')]);
+    // Calculate values array size from pointArrayMap length
+    if (pointArrayMapLength) {
+        var len = pointArrayMap.length;
+        while (len--) {
+            values.push([]);
+        }
+    }
+    else {
+        values.push([]);
+    }
+    var valuesLen = pointArrayMapLength || 1;
+    for (var i = 0; i <= dataLength; i++) {
+        // Start with the first point within the X axis range (#2696)
+        if (xData[i] < groupPositions[0]) {
+            continue; // With next point
+        }
+        // When a new group is entered, summarize and initialize
+        // the previous group
+        while ((typeof groupPositions[pos + 1] !== 'undefined' &&
+            xData[i] >= groupPositions[pos + 1]) ||
+            i === dataLength) { // Get the last group
+            // get group x and y
+            pointX = groupPositions[pos];
+            series.dataGroupInfo = {
+                start: groupAll ? start : (series.cropStart + start),
+                length: values[0].length,
+                groupStart: pointX
+            };
+            groupedY = approximationFn.apply(series, values);
+            // By default, let options of the first grouped point be passed over
+            // to the grouped point. This allows preserving properties like
+            // `name` and `color` or custom properties. Implementers can
+            // override this from the approximation function, where they can
+            // write custom options to `this.dataGroupInfo.options`.
+            if (series.pointClass &&
+                !(0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.defined)(series.dataGroupInfo.options) &&
+                dataOptions) {
+                // Convert numbers and arrays into objects
+                series.dataGroupInfo.options = (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.merge)(series.pointClass.prototype
+                    .optionsToObject.call({ series: series }, topTable.getRowObject(cropStart + start)));
+                // Make sure the raw data (x, y, open, high etc) is not copied
+                // over and overwriting approximated data.
+                extendedPointArrayMap.forEach(function (key) {
+                    delete series.dataGroupInfo.options[key];
+                });
+            }
+            // Push the grouped data
+            if (typeof groupedY !== 'undefined') {
+                groupedXData.push(pointX);
+                // Push the grouped values to the parallel columns
+                var groupedValuesArr = (0,
+                    highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.splat)(groupedY);
+                for (var j = 0; j < groupedValuesArr.length; j++) {
+                    valueColumns[j].push(groupedValuesArr[j]);
+                }
+                groupMap.push(series.dataGroupInfo);
+            }
+            // Reset the aggregate arrays
+            start = i;
+            for (var j = 0; j < valuesLen; j++) {
+                values[j].length = 0; // Faster than values[j] = []
+                values[j].hasNulls = false;
+            }
+            // Advance on the group positions
+            pos += 1;
+            // Don't loop beyond the last group
+            if (i === dataLength) {
+                break;
             }
         }
-        /**
-         * Extend the original method, make the tooltip's header reflect the grouped
-         * range.
-         * @private
-         */
-        function onTooltipHeaderFormatter(e) {
-            var chart = this.chart, time = chart.time, labelConfig = e.labelConfig, series = labelConfig.series, options = series.options, tooltipOptions = series.tooltipOptions, dataGroupingOptions = options.dataGrouping, xAxis = series.xAxis;
-            var xDateFormat = tooltipOptions.xDateFormat, xDateFormatEnd, currentDataGrouping, dateTimeLabelFormats, labelFormats, formattedKey, formatString = tooltipOptions[e.isFooter ? 'footerFormat' : 'headerFormat'];
-            // apply only to grouped series
-            if (xAxis &&
-                xAxis.options.type === 'datetime' &&
-                dataGroupingOptions &&
-                isNumber(labelConfig.key)) {
-                // set variables
-                currentDataGrouping = series.currentDataGrouping;
-                dateTimeLabelFormats = dataGroupingOptions.dateTimeLabelFormats ||
-                    // Fallback to commonOptions (#9693)
-                    DataGroupingDefaults.common.dateTimeLabelFormats;
-                // if we have grouped data, use the grouping information to get the
-                // right format
-                if (currentDataGrouping) {
-                    labelFormats =
-                        dateTimeLabelFormats[currentDataGrouping.unitName];
-                    if (currentDataGrouping.count === 1) {
-                        xDateFormat = labelFormats[0];
-                    }
-                    else {
-                        xDateFormat = labelFormats[1];
-                        xDateFormatEnd = labelFormats[2];
-                    }
-                    // if not grouped, and we don't have set the xDateFormat option, get the
-                    // best fit, so if the least distance between points is one minute, show
-                    // it, but if the least distance is one day, skip hours and minutes etc.
+        // Break out
+        if (i === dataLength) {
+            break;
+        }
+        // For each raw data point, push it to an array that contains all values
+        // for this specific group
+        if (pointArrayMap) {
+            var index = groupAll ? i : series.cropStart + i,
+                point = (data && data[index]) ||
+                    series.pointClass.prototype.applyOptions.apply({
+                        series: series
+                    },
+                [
+                        topTable.getRowObject(index)
+                    ]);
+            var val = void 0;
+            for (var j = 0; j < pointArrayMapLength; j++) {
+                val = point[pointArrayMap[j]];
+                if ((0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(val)) {
+                    values[j].push(val);
                 }
-                else if (!xDateFormat && dateTimeLabelFormats && xAxis.dateTime) {
-                    xDateFormat = xAxis.dateTime.getXDateFormat(labelConfig.x, tooltipOptions.dateTimeLabelFormats);
+                else if (val === null) {
+                    values[j].hasNulls = true;
                 }
-                // now format the key
-                formattedKey = time.dateFormat(xDateFormat, labelConfig.key);
-                if (xDateFormatEnd) {
-                    formattedKey += time.dateFormat(xDateFormatEnd, labelConfig.key + currentDataGrouping.totalRange - 1);
-                }
-                // Replace default header style with class name
-                if (series.chart.styledMode) {
-                    formatString = this.styledModeFormat(formatString);
-                }
-                // return the replaced format
-                e.text = format(formatString, {
-                    point: extend(labelConfig.point, { key: formattedKey }),
-                    series: series
-                }, chart);
-                e.preventDefault();
             }
         }
-        /* *
-         *
-         *  Default Export
-         *
-         * */
-        var DataGroupingComposition = {
-            compose: compose,
-            groupData: DataGroupingSeriesComposition.groupData
+        else {
+            pointY = handleYData ? yData[i] : null;
+            if ((0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(pointY)) {
+                values[0].push(pointY);
+            }
+            else if (pointY === null) {
+                values[0].hasNulls = true;
+            }
+        }
+    }
+    var columns = {
+            x: groupedXData
         };
-        /* *
-         *
-         *  API Declarations
-         *
-         * */
-        /**
-         * @typedef {"average"|"averages"|"open"|"high"|"low"|"close"|"sum"} Highcharts.DataGroupingApproximationValue
-         */
-        /**
-         * The position of the point inside the group.
-         *
-         * @typedef    {"start"|"middle"|"end"} Highcharts.DataGroupingAnchor
-         */
-        /**
-         * The position of the first or last point in the series inside the group.
-         *
-         * @typedef    {"start"|"middle"|"end"|"firstPoint"|"lastPoint"} Highcharts.DataGroupingAnchorExtremes
-         */
-        /**
-         * Highcharts Stock only.
-         *
-         * @product highstock
-         * @interface Highcharts.DataGroupingInfoObject
-         */ /**
-        * @name Highcharts.DataGroupingInfoObject#length
-        * @type {number}
-        */ /**
-        * @name Highcharts.DataGroupingInfoObject#options
-        * @type {Highcharts.SeriesOptionsType|undefined}
-        */ /**
-        * @name Highcharts.DataGroupingInfoObject#start
-        * @type {number}
-        */
-        /**
-         * Highcharts Stock only.
-         *
-         * @product highstock
-         * @interface Highcharts.DataGroupingResultObject
-         */ /**
-        * @name Highcharts.DataGroupingResultObject#groupedXData
-        * @type {Array<number>}
-        */ /**
-        * @name Highcharts.DataGroupingResultObject#groupedYData
-        * @type {Array<(number|null|undefined)>|Array<Array<(number|null|undefined)>>}
-        */ /**
-        * @name Highcharts.DataGroupingResultObject#groupMap
-        * @type {Array<DataGroupingInfoObject>}
-        */
-        /**
-         * Highcharts Stock only. If a point object is created by data
-         * grouping, it doesn't reflect actual points in the raw
-         * data. In this case, the `dataGroup` property holds
-         * information that points back to the raw data.
-         *
-         * - `dataGroup.start` is the index of the first raw data
-         *   point in the group.
-         *
-         * - `dataGroup.length` is the amount of points in the
-         *   group.
-         *
-         * @sample stock/members/point-datagroup
-         *         Click to inspect raw data points
-         *
-         * @product highstock
-         *
-         * @name Highcharts.Point#dataGroup
-         * @type {Highcharts.DataGroupingInfoObject|undefined}
-         */
-        (''); // detach doclets above
-        /* *
-         *
-         *  API Options
-         *
-         * */
-        /**
-         * Data grouping is the concept of sampling the data values into larger
-         * blocks in order to ease readability and increase performance of the
-         * JavaScript charts. Highcharts Stock by default applies data grouping when
-         * the points become closer than a certain pixel value, determined by
-         * the `groupPixelWidth` option.
-         *
-         * If data grouping is applied, the grouping information of grouped
-         * points can be read from the [Point.dataGroup](
-         * /class-reference/Highcharts.Point#dataGroup). If point options other than
-         * the data itself are set, for example `name` or `color` or custom properties,
-         * the grouping logic doesn't know how to group it. In this case the options of
-         * the first point instance are copied over to the group point. This can be
-         * altered through a custom `approximation` callback function.
-         *
-         * @declare   Highcharts.DataGroupingOptionsObject
-         * @product   highstock
-         * @requires  product:highstock
-         * @requires  module:modules/datagrouping
-         * @apioption plotOptions.series.dataGrouping
-         */
-        /**
-         * Specifies how the points should be located on the X axis inside the group.
-         * Points that are extremes can be set separately. Available options:
-         *
-         * - `start` places the point at the beginning of the group
-         * (e.g. range 00:00:00 - 23:59:59 -> 00:00:00)
-         *
-         * - `middle` places the point in the middle of the group
-         * (e.g. range 00:00:00 - 23:59:59 -> 12:00:00)
-         *
-         * - `end` places the point at the end of the group
-         * (e.g. range 00:00:00 - 23:59:59 -> 23:59:59)
-         *
-         * @sample {highstock} stock/plotoptions/series-datagrouping-anchor
-         *         Changing the point x-coordinate inside the group.
-         *
-         * @see [dataGrouping.firstAnchor](#plotOptions.series.dataGrouping.firstAnchor)
-         * @see [dataGrouping.lastAnchor](#plotOptions.series.dataGrouping.lastAnchor)
-         *
-         * @type       {Highcharts.DataGroupingAnchor}
-         * @since 9.1.0
-         * @default    start
-         * @apioption  plotOptions.series.dataGrouping.anchor
-         */
-        /**
-         * The method of approximation inside a group. When for example 30 days
-         * are grouped into one month, this determines what value should represent
-         * the group. Possible values are "average", "averages", "open", "high",
-         * "low", "close" and "sum". For OHLC and candlestick series the approximation
-         * is "ohlc" by default, which finds the open, high, low and close values
-         * within all the grouped data. For ranges, the approximation is "range",
-         * which finds the low and high values. For multi-dimensional data,
-         * like ranges and OHLC, "averages" will compute the average for each
-         * dimension.
-         *
-         * Custom aggregate methods can be added by assigning a callback function
-         * as the approximation. This function takes a numeric array as the
-         * argument and should return a single numeric value or `null`. Note
-         * that the numeric array will never contain null values, only true
-         * numbers. Instead, if null values are present in the raw data, the
-         * numeric array will have an `.hasNulls` property set to `true`. For
-         * single-value data sets the data is available in the first argument
-         * of the callback function. For OHLC data sets, all the open values
-         * are in the first argument, all high values in the second etc.
-         *
-         * Since v4.2.7, grouping meta data is available in the approximation
-         * callback from `this.dataGroupInfo`. It can be used to extract information
-         * from the raw data.
-         *
-         * Defaults to `average` for line-type series, `sum` for columns, `range`
-         * for range series, `hlc` for HLC, and `ohlc` for OHLC and candlestick.
-         *
-         * @sample {highstock} stock/plotoptions/series-datagrouping-approximation
-         *         Approximation callback with custom data
-         * @sample {highstock} stock/plotoptions/series-datagrouping-simple-approximation
-         *         Simple approximation demo
-         *
-         * @type       {Highcharts.DataGroupingApproximationValue|Function}
-         * @apioption  plotOptions.series.dataGrouping.approximation
-         */
-        /**
-         * Datetime formats for the header of the tooltip in a stock chart.
-         * The format can vary within a chart depending on the currently selected
-         * time range and the current data grouping.
-         *
-         * The default formats are:
-         * ```js
-         * {
-         *     millisecond: [
-         *         '%A, %e %b, %H:%M:%S.%L', '%A, %e %b, %H:%M:%S.%L', '-%H:%M:%S.%L'
-         *     ],
-         *     second: ['%A, %e %b, %H:%M:%S', '%A, %e %b, %H:%M:%S', '-%H:%M:%S'],
-         *     minute: ['%A, %e %b, %H:%M', '%A, %e %b, %H:%M', '-%H:%M'],
-         *     hour: ['%A, %e %b, %H:%M', '%A, %e %b, %H:%M', '-%H:%M'],
-         *     day: ['%A, %e %b %Y', '%A, %e %b', '-%A, %e %b %Y'],
-         *     week: ['Week from %A, %e %b %Y', '%A, %e %b', '-%A, %e %b %Y'],
-         *     month: ['%B %Y', '%B', '-%B %Y'],
-         *     year: ['%Y', '%Y', '-%Y']
-         * }
-         * ```
-         *
-         * For each of these array definitions, the first item is the format
-         * used when the active time span is one unit. For instance, if the
-         * current data applies to one week, the first item of the week array
-         * is used. The second and third items are used when the active time
-         * span is more than two units. For instance, if the current data applies
-         * to two weeks, the second and third item of the week array are used,
-         *  and applied to the start and end date of the time span.
-         *
-         * @type      {Object}
-         * @apioption plotOptions.series.dataGrouping.dateTimeLabelFormats
-         */
-        /**
-         * Enable or disable data grouping.
-         *
-         * @type      {boolean}
-         * @default   true
-         * @apioption plotOptions.series.dataGrouping.enabled
-         */
-        /**
-         * Specifies how the first grouped point is positioned on the xAxis.
-         * If firstAnchor and/or lastAnchor are defined, then those options take
-         * precedence over anchor for the first and/or last grouped points.
-         * Available options:
-         *
-         * -`start` places the point at the beginning of the group
-         * (e.g. range 00:00:00 - 23:59:59 -> 00:00:00)
-         *
-         * -`middle` places the point in the middle of the group
-         * (e.g. range 00:00:00 - 23:59:59 -> 12:00:00)
-         *
-         * -`end` places the point at the end of the group
-         * (e.g. range 00:00:00 - 23:59:59 -> 23:59:59)
-         *
-         * -`firstPoint` the first point in the group
-         * (e.g. points at 00:13, 00:35, 00:59 -> 00:13)
-         *
-         * -`lastPoint` the last point in the group
-         * (e.g. points at 00:13, 00:35, 00:59 -> 00:59)
-         *
-         * @sample {highstock} stock/plotoptions/series-datagrouping-first-anchor
-         *         Applying first and last anchor.
-         *
-         * @see [dataGrouping.anchor](#plotOptions.series.dataGrouping.anchor)
-         *
-         * @type       {Highcharts.DataGroupingAnchorExtremes}
-         * @since 9.1.0
-         * @default    start
-         * @apioption  plotOptions.series.dataGrouping.firstAnchor
-         */
-        /**
-         * When data grouping is forced, it runs no matter how small the intervals
-         * are. This can be handy for example when the sum should be calculated
-         * for values appearing at random times within each hour.
-         *
-         * @type      {boolean}
-         * @default   false
-         * @apioption plotOptions.series.dataGrouping.forced
-         */
-        /**
-         * The approximate pixel width of each group. If for example a series
-         * with 30 points is displayed over a 600 pixel wide plot area, no grouping
-         * is performed. If however the series contains so many points that
-         * the spacing is less than the groupPixelWidth, Highcharts will try
-         * to group it into appropriate groups so that each is more or less
-         * two pixels wide. If multiple series with different group pixel widths
-         * are drawn on the same x axis, all series will take the greatest width.
-         * For example, line series have 2px default group width, while column
-         * series have 10px. If combined, both the line and the column will
-         * have 10px by default.
-         *
-         * @type      {number}
-         * @default   2
-         * @apioption plotOptions.series.dataGrouping.groupPixelWidth
-         */
-        /**
-         * By default only points within the visible range are grouped. Enabling this
-         * option will force data grouping to calculate all grouped points for a given
-         * dataset. That option prevents for example a column series from calculating
-         * a grouped point partially. The effect is similar to
-         * [Series.getExtremesFromAll](#plotOptions.series.getExtremesFromAll) but does
-         * not affect yAxis extremes.
-         *
-         * @sample {highstock} stock/plotoptions/series-datagrouping-groupall/
-         *         Two series with the same data but different groupAll setting
-         *
-         * @type      {boolean}
-         * @default   false
-         * @since     6.1.0
-         * @apioption plotOptions.series.dataGrouping.groupAll
-         */
-        /**
-         * Specifies how the last grouped point is positioned on the xAxis.
-         * If firstAnchor and/or lastAnchor are defined, then those options take
-         * precedence over anchor for the first and/or last grouped points.
-         * Available options:
-         *
-         * -`start` places the point at the beginning of the group
-         * (e.g. range 00:00:00 - 23:59:59 -> 00:00:00)
-         *
-         * -`middle` places the point in the middle of the group
-         * (e.g. range 00:00:00 - 23:59:59 -> 12:00:00)
-         *
-         * -`end` places the point at the end of the group
-         * (e.g. range 00:00:00 - 23:59:59 -> 23:59:59)
-         *
-         * -`firstPoint` the first point in the group
-         * (e.g. points at 00:13, 00:35, 00:59 -> 00:13)
-         *
-         * -`lastPoint` the last point in the group
-         * (e.g. points at 00:13, 00:35, 00:59 -> 00:59)
-         *
-         * @sample {highstock} stock/plotoptions/series-datagrouping-first-anchor
-         *         Applying first and last anchor.
-         *
-         * @sample {highstock} stock/plotoptions/series-datagrouping-last-anchor
-         *         Applying the last anchor in the chart with live data.
-         *
-         * @see [dataGrouping.anchor](#plotOptions.series.dataGrouping.anchor)
-         *
-         * @type       {Highcharts.DataGroupingAnchorExtremes}
-         * @since 9.1.0
-         * @default    start
-         * @apioption  plotOptions.series.dataGrouping.lastAnchor
-         */
-        /**
-         * Normally, a group is indexed by the start of that group, so for example
-         * when 30 daily values are grouped into one month, that month's x value
-         * will be the 1st of the month. This apparently shifts the data to
-         * the left. When the smoothed option is true, this is compensated for.
-         * The data is shifted to the middle of the group, and min and max
-         * values are preserved. Internally, this is used in the Navigator series.
-         *
-         * @type      {boolean}
-         * @default   false
-         * @deprecated
-         * @apioption plotOptions.series.dataGrouping.smoothed
-         */
-        /**
-         * An array determining what time intervals the data is allowed to be
-         * grouped to. Each array item is an array where the first value is
-         * the time unit and the second value another array of allowed multiples.
-         *
-         * Defaults to:
-         * ```js
-         * units: [[
-         *     'millisecond', // unit name
-         *     [1, 2, 5, 10, 20, 25, 50, 100, 200, 500] // allowed multiples
-         * ], [
-         *     'second',
-         *     [1, 2, 5, 10, 15, 30]
-         * ], [
-         *     'minute',
-         *     [1, 2, 5, 10, 15, 30]
-         * ], [
-         *     'hour',
-         *     [1, 2, 3, 4, 6, 8, 12]
-         * ], [
-         *     'day',
-         *     [1]
-         * ], [
-         *     'week',
-         *     [1]
-         * ], [
-         *     'month',
-         *     [1, 3, 6]
-         * ], [
-         *     'year',
-         *     null
-         * ]]
-         * ```
-         *
-         * @type      {Array<Array<string,(Array<number>|null)>>}
-         * @apioption plotOptions.series.dataGrouping.units
-         */
-        /**
-         * The approximate pixel width of each group. If for example a series
-         * with 30 points is displayed over a 600 pixel wide plot area, no grouping
-         * is performed. If however the series contains so many points that
-         * the spacing is less than the groupPixelWidth, Highcharts will try
-         * to group it into appropriate groups so that each is more or less
-         * two pixels wide. Defaults to `10`.
-         *
-         * @sample {highstock} stock/plotoptions/series-datagrouping-grouppixelwidth/
-         *         Two series with the same data density but different groupPixelWidth
-         *
-         * @type      {number}
-         * @default   10
-         * @apioption plotOptions.column.dataGrouping.groupPixelWidth
-         */
-        ''; // required by JSDoc parsing
-
-        return DataGroupingComposition;
+    (pointArrayMap || ['y']).forEach(function (key, i) {
+        columns[key] = valueColumns[i];
     });
-    _registerModule(_modules, 'masters/modules/datagrouping.src.js', [_modules['Core/Globals.js'], _modules['Extensions/DataGrouping/ApproximationDefaults.js'], _modules['Extensions/DataGrouping/ApproximationRegistry.js'], _modules['Extensions/DataGrouping/DataGrouping.js']], function (Highcharts, ApproximationDefaults, ApproximationRegistry, DataGrouping) {
+    modified.setColumns(columns);
+    return {
+        groupMap: groupMap,
+        modified: modified
+    };
+}
+/**
+ * Handle default options for data grouping. This must be set at runtime because
+ * some series types are defined after this.
+ * @internal
+ */
+function onAfterSetOptions(e) {
+    var options = e.options,
+        type = this.type,
+        plotOptions = this.chart.options.plotOptions, 
+        // External series, for example technical indicators should also inherit
+        // commonOptions which are not available outside this module
+        baseOptions = (this.useCommonDataGrouping &&
+            DataGrouping_DataGroupingDefaults.common),
+        seriesSpecific = DataGrouping_DataGroupingDefaults.seriesSpecific;
+    var defaultOptions = (highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_default()).defaultOptions.plotOptions[type].dataGrouping;
+    if (plotOptions && (seriesSpecific[type] || baseOptions)) { // #1284
+        var rangeSelector = this.chart.rangeSelector;
+        if (!defaultOptions) {
+            defaultOptions = (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.merge)(DataGrouping_DataGroupingDefaults.common, seriesSpecific[type]);
+        }
+        options.dataGrouping = (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.merge)(baseOptions, defaultOptions, plotOptions.series && plotOptions.series.dataGrouping, // #1228
+        // Set by the StockChart constructor:
+        plotOptions[type].dataGrouping, this.userOptions.dataGrouping, !options.isInternal &&
+            rangeSelector &&
+            (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(rangeSelector.selected) &&
+            rangeSelector.buttonOptions[rangeSelector.selected].dataGrouping);
+    }
+}
+/** @internal */
+function skipDataGrouping(series, force) {
+    return !(series.isCartesian &&
+        !series.isDirty &&
+        !series.xAxis.isDirty &&
+        !series.yAxis.isDirty &&
+        !force);
+}
+/* *
+ *
+ *  Default Export
+ *
+ * */
+/** @internal */
+var DataGroupingSeriesComposition = {
+    compose: DataGroupingSeriesComposition_compose,
+    groupData: groupData
+};
+/** @internal */
+/* harmony default export */ var DataGrouping_DataGroupingSeriesComposition = (DataGroupingSeriesComposition);
 
-        var G = Highcharts;
-        G.dataGrouping = {
-            approximationDefaults: ApproximationDefaults,
-            approximations: ApproximationRegistry
-        };
-        DataGrouping.compose(G.Axis, G.Series, G.Tooltip);
+// EXTERNAL MODULE: external {"amd":["highcharts/highcharts","Templating"],"commonjs":["highcharts","Templating"],"commonjs2":["highcharts","Templating"],"root":["Highcharts","Templating"]}
+var highcharts_Templating_commonjs_highcharts_Templating_commonjs2_highcharts_Templating_root_Highcharts_Templating_ = __webpack_require__(984);
+var highcharts_Templating_commonjs_highcharts_Templating_commonjs2_highcharts_Templating_root_Highcharts_Templating_default = /*#__PURE__*/__webpack_require__.n(highcharts_Templating_commonjs_highcharts_Templating_commonjs2_highcharts_Templating_root_Highcharts_Templating_);
+;// ./code/es5/es-modules/Extensions/DataGrouping/DataGrouping.js
+/* *
+ *
+ *  (c) 2010-2026 Highsoft AS
+ *  Author: Torstein Hønsi
+ *
+ *  Integration of this software requires a license.
+ *  - For commercial use, see www.highcharts.com/license
+ *  - For non-commercial, see www.highcharts.com/license-eula
+ *
+ *
+ * */
 
-    });
-}));
+
+
+
+
+var format = (highcharts_Templating_commonjs_highcharts_Templating_commonjs2_highcharts_Templating_root_Highcharts_Templating_default()).format;
+
+var DataGrouping_composed = (highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_default()).composed;
+
+/* *
+ *
+ *  Functions
+ *
+ * */
+function DataGrouping_compose(AxisClass, SeriesClass, TooltipClass) {
+    DataGrouping_DataGroupingAxisComposition.compose(AxisClass);
+    DataGrouping_DataGroupingSeriesComposition.compose(SeriesClass);
+    if (TooltipClass &&
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.pushUnique)(DataGrouping_composed, 'DataGrouping')) {
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.addEvent)(TooltipClass, 'headerFormatter', onTooltipHeaderFormatter);
+    }
+}
+/**
+ * Extend the original method, make the tooltip's header reflect the grouped
+ * range.
+ * @internal
+ */
+function onTooltipHeaderFormatter(e) {
+    var _a,
+        _b;
+    var chart = this.chart,
+        time = chart.time,
+        point = e.point,
+        series = point.series,
+        options = series.options,
+        tooltipOptions = series.tooltipOptions,
+        dataGroupingOptions = options.dataGrouping,
+        xAxis = series.xAxis;
+    var xDateFormat = tooltipOptions.xDateFormat || '', xDateFormatEnd, currentDataGrouping, dateTimeLabelFormats, labelFormats, formattedKey, formatString = tooltipOptions[e.isFooter ? 'footerFormat' : 'headerFormat'];
+    // Apply only to grouped series
+    if (xAxis &&
+        xAxis.options.type === 'datetime' &&
+        dataGroupingOptions &&
+        (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.isNumber)(point.key)) {
+        // Set variables
+        currentDataGrouping = series.currentDataGrouping;
+        dateTimeLabelFormats = dataGroupingOptions.dateTimeLabelFormats ||
+            // Fallback to commonOptions (#9693)
+            DataGrouping_DataGroupingDefaults.common.dateTimeLabelFormats;
+        // If we have grouped data, use the grouping information to get the
+        // right format
+        if (currentDataGrouping) {
+            labelFormats = dateTimeLabelFormats[currentDataGrouping.unitName];
+            if (currentDataGrouping.count === 1) {
+                xDateFormat = labelFormats[0];
+            }
+            else {
+                xDateFormat = labelFormats[1];
+                xDateFormatEnd = labelFormats[2];
+            }
+            // If not grouped, and we don't have set the xDateFormat option, get the
+            // best fit, so if the least distance between points is one minute, show
+            // it, but if the least distance is one day, skip hours and minutes etc.
+        }
+        else if (!xDateFormat && dateTimeLabelFormats && xAxis.dateTime) {
+            xDateFormat = xAxis.dateTime.getXDateFormat(point.x, tooltipOptions.dateTimeLabelFormats);
+        }
+        var groupStart = (_b = (_a = series.groupMap) === null || _a === void 0 ? void 0 : _a[point.index].groupStart) !== null && _b !== void 0 ? _b : point.key,
+            groupEnd = groupStart + ((currentDataGrouping === null || currentDataGrouping === void 0 ? void 0 : currentDataGrouping.totalRange) || 0) - 1;
+        formattedKey = time.dateFormat(xDateFormat, groupStart);
+        if (xDateFormatEnd) {
+            formattedKey += time.dateFormat(xDateFormatEnd, groupEnd);
+        }
+        // Replace default header style with class name
+        if (series.chart.styledMode) {
+            formatString = this.styledModeFormat(formatString);
+        }
+        // Return the replaced format
+        e.text = format(formatString, {
+            point: (0,highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_.extend)(point, { key: formattedKey }),
+            series: series
+        }, chart);
+        e.preventDefault();
+    }
+}
+/* *
+ *
+ *  Default Export
+ *
+ * */
+/** @internal */
+var DataGroupingComposition = {
+    compose: DataGrouping_compose,
+    groupData: DataGrouping_DataGroupingSeriesComposition.groupData
+};
+/** @internal */
+/* harmony default export */ var DataGrouping = (DataGroupingComposition);
+/* *
+ *
+ *  API Declarations
+ *
+ * */
+/**
+ * @typedef {"average"|"averages"|"close"|"high"|"hlc"|"low"|"ohlc"|"open"|"range"|"sum"} Highcharts.DataGroupingApproximationValue
+ */
+/**
+ * The position of the point inside the group.
+ *
+ * @typedef    {"start"|"middle"|"end"} Highcharts.DataGroupingAnchor
+ */
+/**
+ * The position of the first or last point in the series inside the group.
+ *
+ * @typedef    {"start"|"middle"|"end"|"firstPoint"|"lastPoint"} Highcharts.DataGroupingAnchorExtremes
+ */
+/**
+ * Highcharts Stock only.
+ *
+ * @product highstock
+ * @interface Highcharts.DataGroupingInfoObject
+ */ /**
+* @name Highcharts.DataGroupingInfoObject#length
+* @type {number}
+*/ /**
+* @name Highcharts.DataGroupingInfoObject#options
+* @type {Highcharts.SeriesOptionsType|undefined}
+*/ /**
+* @name Highcharts.DataGroupingInfoObject#start
+* @type {number}
+*/
+/**
+ * Highcharts Stock only.
+ *
+ * @product highstock
+ * @interface Highcharts.DataGroupingResultObject
+ */ /**
+* @name Highcharts.DataGroupingResultObject#modified
+* @type {Highcharts.DataTable}
+*/ /**
+* @name Highcharts.DataGroupingResultObject#groupMap
+* @type {Array<DataGroupingInfoObject>}
+*/
+/**
+ * Highcharts Stock only. If a point object is created by data
+ * grouping, it doesn't reflect actual points in the raw
+ * data. In this case, the `dataGroup` property holds
+ * information that points back to the raw data.
+ *
+ * - `dataGroup.start` is the index of the first raw data
+ *   point in the group.
+ *
+ * - `dataGroup.length` is the amount of points in the
+ *   group.
+ *
+ * @sample stock/members/point-datagroup
+ *         Click to inspect raw data points
+ *
+ * @product highstock
+ *
+ * @name Highcharts.Point#dataGroup
+ * @type {Highcharts.DataGroupingInfoObject|undefined}
+ */
+(''); // Detach doclets above
+/* *
+ *
+ *  API Options
+ *
+ * */
+/**
+ * Data grouping is the concept of sampling the data values into larger
+ * blocks in order to ease readability and increase performance of the
+ * JavaScript charts. Highcharts Stock by default applies data grouping when
+ * the points become closer than a certain pixel value, determined by
+ * the `groupPixelWidth` option.
+ *
+ * If data grouping is applied, the grouping information of grouped
+ * points can be read from the [Point.dataGroup](
+ * /class-reference/Highcharts.Point#dataGroup). If point options other than
+ * the data itself are set, for example `name` or `color` or custom properties,
+ * the grouping logic doesn't know how to group it. In this case the options of
+ * the first point instance are copied over to the group point. This can be
+ * altered through a custom `approximation` callback function.
+ *
+ * @declare   Highcharts.DataGroupingOptionsObject
+ * @product   highstock
+ * @requires  modules/stock
+ * @apioption plotOptions.series.dataGrouping
+ */
+/**
+ * Specifies how the points should be located on the X axis inside the group.
+ * Points that are extremes can be set separately. Available options:
+ *
+ * - `start` places the point at the beginning of the group
+ * (e.g. range 00:00:00 - 23:59:59 -> 00:00:00)
+ *
+ * - `middle` places the point in the middle of the group
+ * (e.g. range 00:00:00 - 23:59:59 -> 12:00:00)
+ *
+ * - `end` places the point at the end of the group
+ * (e.g. range 00:00:00 - 23:59:59 -> 23:59:59)
+ *
+ * @sample {highstock} stock/plotoptions/series-datagrouping-anchor
+ *         Changing the point x-coordinate inside the group.
+ *
+ * @see [dataGrouping.firstAnchor](#plotOptions.series.dataGrouping.firstAnchor)
+ * @see [dataGrouping.lastAnchor](#plotOptions.series.dataGrouping.lastAnchor)
+ *
+ * @type       {Highcharts.DataGroupingAnchor}
+ * @since 9.1.0
+ * @default    start
+ * @apioption  plotOptions.series.dataGrouping.anchor
+ */
+/**
+ * The method of approximation inside a group. When for example 30 days
+ * are grouped into one month, this determines what value should represent
+ * the group. Possible values are "average", "averages", "open", "high",
+ * "low", "close" and "sum". For OHLC and candlestick series the approximation
+ * is "ohlc" by default, which finds the open, high, low and close values
+ * within all the grouped data. For ranges, the approximation is "range",
+ * which finds the low and high values. For multi-dimensional data,
+ * like ranges and OHLC, "averages" will compute the average for each
+ * dimension.
+ *
+ * Custom aggregate methods can be added by assigning a callback function
+ * as the approximation. This function takes a numeric array as the
+ * argument and should return a single numeric value or `null`. Note
+ * that the numeric array will never contain null values, only true
+ * numbers. Instead, if null values are present in the raw data, the
+ * numeric array will have an `.hasNulls` property set to `true`. For
+ * single-value data sets the data is available in the first argument
+ * of the callback function. For OHLC data sets, all the open values
+ * are in the first argument, all high values in the second etc.
+ *
+ * Since v4.2.7, grouping meta data is available in the approximation
+ * callback from `this.dataGroupInfo`. It can be used to extract information
+ * from the raw data.
+ *
+ * Defaults to `average` for line-type series, `sum` for columns, `range`
+ * for range series, `hlc` for HLC, and `ohlc` for OHLC and candlestick.
+ *
+ * @sample {highstock} stock/plotoptions/series-datagrouping-approximation
+ *         Approximation callback with custom data
+ * @sample {highstock} stock/plotoptions/series-datagrouping-simple-approximation
+ *         Simple approximation demo
+ *
+ * @type       {Highcharts.DataGroupingApproximationValue|Function}
+ * @apioption  plotOptions.series.dataGrouping.approximation
+ */
+/**
+ * Datetime formats for the header of the tooltip in a stock chart.
+ * The format can vary within a chart depending on the currently selected
+ * time range and the current data grouping.
+ *
+ * The default formats are:
+ * ```js
+ * {
+ *     millisecond: [
+ *         '%A, %e %b, %H:%M:%S.%L', '%A, %e %b, %H:%M:%S.%L', '-%H:%M:%S.%L'
+ *     ],
+ *     second: ['%A, %e %b, %H:%M:%S', '%A, %e %b, %H:%M:%S', '-%H:%M:%S'],
+ *     minute: ['%A, %e %b, %H:%M', '%A, %e %b, %H:%M', '-%H:%M'],
+ *     hour: ['%A, %e %b, %H:%M', '%A, %e %b, %H:%M', '-%H:%M'],
+ *     day: ['%A, %e %b %Y', '%A, %e %b', '-%A, %e %b %Y'],
+ *     week: ['%v %A, %e %b %Y', '%A, %e %b', '-%A, %e %b %Y'],
+ *     month: ['%B %Y', '%B', '-%B %Y'],
+ *     year: ['%Y', '%Y', '-%Y']
+ * }
+ * ```
+ *
+ * For each of these array definitions, the first item is the format
+ * used when the active time span is one unit. For instance, if the
+ * current data applies to one week, the first item of the week array
+ * is used. The second and third items are used when the active time
+ * span is more than two units. For instance, if the current data applies
+ * to two weeks, the second and third item of the week array are used,
+ *  and applied to the start and end date of the time span.
+ *
+ * @type      {Object}
+ * @apioption plotOptions.series.dataGrouping.dateTimeLabelFormats
+ */
+/**
+ * Enable or disable data grouping.
+ *
+ * @type      {boolean}
+ * @default   true
+ * @apioption plotOptions.series.dataGrouping.enabled
+ */
+/**
+ * Specifies how the first grouped point is positioned on the xAxis.
+ * If firstAnchor and/or lastAnchor are defined, then those options take
+ * precedence over anchor for the first and/or last grouped points.
+ * Available options:
+ *
+ * -`start` places the point at the beginning of the group
+ * (e.g. range 00:00:00 - 23:59:59 -> 00:00:00)
+ *
+ * -`middle` places the point in the middle of the group
+ * (e.g. range 00:00:00 - 23:59:59 -> 12:00:00)
+ *
+ * -`end` places the point at the end of the group
+ * (e.g. range 00:00:00 - 23:59:59 -> 23:59:59)
+ *
+ * -`firstPoint` the first point in the group
+ * (e.g. points at 00:13, 00:35, 00:59 -> 00:13)
+ *
+ * -`lastPoint` the last point in the group
+ * (e.g. points at 00:13, 00:35, 00:59 -> 00:59)
+ *
+ * @sample {highstock} stock/plotoptions/series-datagrouping-first-anchor
+ *         Applying first and last anchor.
+ *
+ * @see [dataGrouping.anchor](#plotOptions.series.dataGrouping.anchor)
+ *
+ * @type       {Highcharts.DataGroupingAnchorExtremes}
+ * @since 9.1.0
+ * @default    start
+ * @apioption  plotOptions.series.dataGrouping.firstAnchor
+ */
+/**
+ * When data grouping is forced, it runs no matter how small the intervals
+ * are. This can be handy for example when the sum should be calculated
+ * for values appearing at random times within each hour.
+ *
+ * @type      {boolean}
+ * @default   false
+ * @apioption plotOptions.series.dataGrouping.forced
+ */
+/**
+ * By default only points within the visible range are grouped. Enabling this
+ * option will force data grouping to calculate all grouped points for a given
+ * dataset. That option prevents for example a column series from calculating
+ * a grouped point partially. The effect is similar to
+ * [Series.getExtremesFromAll](#plotOptions.series.getExtremesFromAll) but does
+ * not affect yAxis extremes.
+ *
+ * @sample {highstock} stock/plotoptions/series-datagrouping-groupall/
+ *         Two series with the same data but different groupAll setting
+ *
+ * @type      {boolean}
+ * @default   false
+ * @since     6.1.0
+ * @apioption plotOptions.series.dataGrouping.groupAll
+ */
+/**
+ * The approximate pixel width of each group. If for example a series
+ * with 30 points is displayed over a 600 pixel wide plot area, no grouping
+ * is performed. If however the series contains so many points that
+ * the spacing is less than the groupPixelWidth, Highcharts will try
+ * to group it into appropriate groups so that each is more or less
+ * two pixels wide. If multiple series with different group pixel widths
+ * are drawn on the same x axis, all series will take the greatest width.
+ * For example, line series have 2px default group width, while column
+ * series have 10px. If combined, both the line and the column will
+ * have 10px by default.
+ *
+ * @type      {number}
+ * @default   2
+ * @apioption plotOptions.series.dataGrouping.groupPixelWidth
+ */
+/**
+ * Specifies how the last grouped point is positioned on the xAxis.
+ * If firstAnchor and/or lastAnchor are defined, then those options take
+ * precedence over anchor for the first and/or last grouped points.
+ * Available options:
+ *
+ * -`start` places the point at the beginning of the group
+ * (e.g. range 00:00:00 - 23:59:59 -> 00:00:00)
+ *
+ * -`middle` places the point in the middle of the group
+ * (e.g. range 00:00:00 - 23:59:59 -> 12:00:00)
+ *
+ * -`end` places the point at the end of the group
+ * (e.g. range 00:00:00 - 23:59:59 -> 23:59:59)
+ *
+ * -`firstPoint` the first point in the group
+ * (e.g. points at 00:13, 00:35, 00:59 -> 00:13)
+ *
+ * -`lastPoint` the last point in the group
+ * (e.g. points at 00:13, 00:35, 00:59 -> 00:59)
+ *
+ * @sample {highstock} stock/plotoptions/series-datagrouping-first-anchor
+ *         Applying first and last anchor.
+ *
+ * @sample {highstock} stock/plotoptions/series-datagrouping-last-anchor
+ *         Applying the last anchor in the chart with live data.
+ *
+ * @see [dataGrouping.anchor](#plotOptions.series.dataGrouping.anchor)
+ *
+ * @type       {Highcharts.DataGroupingAnchorExtremes}
+ * @since 9.1.0
+ * @default    start
+ * @apioption  plotOptions.series.dataGrouping.lastAnchor
+ */
+/**
+ * Deprecated. Use
+ * [anchor](#plotOptions.series.dataGrouping.anchor), or
+ * [firstAnchor](#plotOptions.series.dataGrouping.firstAnchor) and
+ * [lastAnchor](#plotOptions.series.dataGrouping.lastAnchor)
+ * instead.
+ *
+ * Normally, a group is indexed by the start of that group, so for example
+ * when 30 daily values are grouped into one month, that month's x value
+ * will be the 1st of the month. This apparently shifts the data to
+ * the left. When the smoothed option is true, this is compensated for.
+ * The data is shifted to the middle of the group, and min and max
+ * values are preserved. Internally, this is used in the Navigator series.
+ *
+ * @type      {boolean}
+ * @default   false
+ * @deprecated 9.1.0
+ * @apioption plotOptions.series.dataGrouping.smoothed
+ */
+/**
+ * An array determining what time intervals the data is allowed to be
+ * grouped to. Each array item is an array where the first value is
+ * the time unit and the second value another array of allowed multiples.
+ *
+ * Defaults to:
+ * ```js
+ * units: [[
+ *     'millisecond', // unit name
+ *     [1, 2, 5, 10, 20, 25, 50, 100, 200, 500] // allowed multiples
+ * ], [
+ *     'second',
+ *     [1, 2, 5, 10, 15, 30]
+ * ], [
+ *     'minute',
+ *     [1, 2, 5, 10, 15, 30]
+ * ], [
+ *     'hour',
+ *     [1, 2, 3, 4, 6, 8, 12]
+ * ], [
+ *     'day',
+ *     [1]
+ * ], [
+ *     'week',
+ *     [1]
+ * ], [
+ *     'month',
+ *     [1, 3, 6]
+ * ], [
+ *     'year',
+ *     null
+ * ]]
+ * ```
+ *
+ * @type      {Array<Array<string,(Array<number>|null)>>}
+ * @apioption plotOptions.series.dataGrouping.units
+ */
+/**
+ * The approximate pixel width of each group. If for example a series
+ * with 30 points is displayed over a 600 pixel wide plot area, no grouping
+ * is performed. If however the series contains so many points that
+ * the spacing is less than the groupPixelWidth, Highcharts will try
+ * to group it into appropriate groups so that each is more or less
+ * two pixels wide. Defaults to `10`.
+ *
+ * @sample {highstock} stock/plotoptions/series-datagrouping-grouppixelwidth/
+ *         Two series with the same data density but different groupPixelWidth
+ *
+ * @type      {number}
+ * @default   10
+ * @apioption plotOptions.column.dataGrouping.groupPixelWidth
+ */
+''; // Required by JSDoc parsing
+
+;// ./code/es5/es-modules/masters/modules/datagrouping.src.js
+
+
+
+
+
+
+var G = (highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_default());
+G.dataGrouping = G.dataGrouping || {};
+G.dataGrouping.approximationDefaults = (G.dataGrouping.approximationDefaults ||
+    DataGrouping_ApproximationDefaults);
+G.dataGrouping.approximations = (G.dataGrouping.approximations ||
+    DataGrouping_ApproximationRegistry);
+DataGrouping.compose(G.Axis, G.Series, G.Tooltip);
+/* harmony default export */ var datagrouping_src = ((highcharts_commonjs_highcharts_commonjs2_highcharts_root_Highcharts_default()));
+
+}();
+__webpack_exports__ = __webpack_exports__["default"];
+/******/ 	return __webpack_exports__;
+/******/ })()
+;
+});

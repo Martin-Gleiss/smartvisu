@@ -1,3 +1,85 @@
+## v3.7.0 | 15.12.2026
+### New / Changed Widgets
+- plot.period data sources (item / database) can now be mixed, i.e. specified individually for each item
+- widgets for absolute positioning in example3.graphic (ovbasic.html, ovdevice.html) updated to provide functionality identical to the corresponding standard widgets
+- empty title is now allowed in device.uzsugraph and is the new default. (Default was "UZSU" before in order to occupy the space above the graph for the layout.)
+- status.customstyle has got a new option to compare elapsed time after a timestamp given by an item - e.g. to show timeouts on widgets which don't receive sensor updates any more
+- activity indicator in basic.select and basic stateswitch can now be limited to actions where the item value changes (e.g. blink 15 seconds if item changes: indicator = 'blink:15:change')
+- new widgets phone.data_updateinfo and phone.data_deviceinfo provide Fritz!Box data as "internal" items, e.g. "@phone.update.available"
+- plot.xyplot is now able to display x-axis units in the tooltip
+- device.uzsuicon handles the holidays function of smarthomeNG UZSU-Plugin v3.0.0 and above
+- device.uzugraph and device.uzsutable are prepared to preview holidays with the next update of the UZSU plugin. They also show weekends for FHEM backends correctly now.
+- the UZSU dialog has got a butten for the "priority" option in FHEM which ignores the selected schedule on weekends and holidays. (to use it extend fronthem accordingly and set config_fhempriobutton to "1") 
+
+### Other New Features
+- German "Kurzanleitung" v2.5 is now integrated in the pages dircectory
+- some config options can be overridden using request parameters in the URL: cache, debug, design, driver, driver_address, plot_library and svstatus - useful for quick tests
+- widget assistant has got an option "expert settings" with 4 input fields to override the configuration settings design, driver, driver_address and plot_library
+- the changeable config options are available in javaScript as "sv.config.cache", "sv.config.design", "sv.config.driver.name", "sv.config.driver.address" ...
+- the smartVISU icon is available now as SVG "logo_smartvisu.svg" in ./icons/ws and ./icons/sw
+- the widget "lib.sysinfo" shows the current settings of the options changeable with the request parameters and can be activated in the headline with 'svstatus="1"' (config.ini or request parameter)
+- Fritz!Box-TR064 Service has been extended with the "action" request parameter. Options: "update" (get user interface info incl. update notification) and "deviceinfo" (get device info).
+- new type of "internal" items starting with a "@" character. These items are provided by widgets (e.g. phone.data_updateinfo) and do not get requested from the backend.
+- new docstring property "result" defines the "internal"  items with item types for the documentation, templatechecker and widget assistant
+- fhem driver now supports activity indicator for the websocket (blink until all items received)
+- a new widget parameter type "struct" is introduced for the template checker. It allows checking for availability and correctness of all items if a widget has only a top-item parameter but uses fixed sub-items from a struct.
+- update check sends a small ID to the server: Timstamp of installation, smartVISU version, backend driver and weather service. That's all - no personal data. So we can get a bit of usage information for future developments. 
+
+### Improvements
+- a destroy method for widgets is now available. Useful e.g. for the app "analyse_plot" to destroy a plot before displaying a new one
+- an error message is shown in status.activelist if data received is not in JSON format
+- language support for Fritz!Box TR-064 service
+- device.uzsugraph now selects the appropriate weekday when adding a new UZSU entry after user has clicked inside the graph 
+- better readability of device.uzsugraph, mainly in light designs
+- Error message if plot config file was not found
+- Language support for errors during init (driver, plot config)
+- item types datetime and timestamp are now available for widget assistant and template checker
+- smarthomeng and offline driver convert an item to a Date object if value is an ISO timedate string (starting with e.g. 2026-03-29T12:03)
+- offline driver allows shorter time increments for series and checks uniqueness of series in order to avoid duplicate updates
+- smarthomeNG, fhem and ioBroker drivers send a debug warning to console naming the items missing from backend (io.openItems) after 15 seconds
+- to avoid conflicts, the configuraion tab "pages" can not change the configured pages folder any more. I.e. pages must be configured in global or device tab.
+- new translation function "trans()" in javaScript (similar to trans() in functions.php) and prototype-function "firstCapit()" to capitalize the first letter of a string 
+- new function "merge()" in javaScript merges two arrays and eliminates duplicates
+- all weather services have been tested successfully (exept wunderground) by December 2026
+
+### Updated Libraries
+- ICS Parser v3.5.1
+- Highcharts v13.1.1 (vulnerability fixes) plus workaround fixing missing axis methods (addPlotBand(), removePlotBand() )
+- Twig patched for compatibility with php8.6
+
+### Deprecated
+- base template for quad design is now quad_base.html (according to base.html in standard design). quad_root.html is deprecated and kept only to avoid breaking changes.
+- basic.glue (not needed for backends with live item update)
+
+### Removed Features
+- drivers deprecated in 2022 have been removed from ./driver/deprecated/
+
+### Fixed Bugs
+- device specific settings could not be read if visu root folder name was a symlink (because of incorrect cookie path determination)
+- timeshift function in app "analyse_plots" did not take new plot duration if this was changed in the plot parameters.
+- plot.timeshift made the plot disappear if it was used on plots with zoom=advanced while the preserve zoom option was enabled but the plot was not zoomed
+- .gitignore was faulty and ignored the important config.ini files in the example and documents directories.
+- device.uzsugraph did not work for backends w/o UZSU interpolation feature.
+- device.uzsugraph showed false interpolation simulation after sunrise/sunset was dragged in the graph
+- widget assistant did not display quad widgets in outline mode. Solved by extending template "quad_base" if a quad widget is present.
+- Fritz!box TR-064 service did not work on SSL-port 49443 due to a faulty stream context definition
+- series update cycles in offline driver have been fixed
+- fixed missing default icon colors in darkmode-blue design (necessary if icons in menus are still embedded with img tags)
+- multimedia.playpause widget did not update any more due to malformed data-item attribute in combination with selector change in smartVISU v3.3
+- template checker sometimes mixed the output lines for system requirement checks
+- device.uzsugraph threw errors with fhem data if a point was added or dragged. 
+- device.uzsugraph and device.uzsutable did not handle empty rrules as "all days selected" against specifications in shNG and fhem
+- activity indicator type "simulate" did not show dynamic icons correctly in some browsers
+
+### Known Bugs
+- smartVISU versions 3.3.1 and older display incorrect version info in the update messages since the deprecated format has been removed from version-info.php
+- background images defined with "url(myImageLocation)" - used e.g. on tabs - do not support dark mode in some design combinations. This can be individually corrected by using media queries (@media (prefers-color-scheme: dark) ...) with different icon paths in the urls. 
+
+### PHP Version
+- smartVISU is successfully tested up to php 8.6.0
+- php 8.2.0 is minimum required for the backup function since smartVISU v3.6
+
+
 ## v3.6.0 | 16.12.2025
 ### New / Changed Widgets
 - UZSU widgets support one-time events with "once" property back in time on the current day using "activeToday" property 

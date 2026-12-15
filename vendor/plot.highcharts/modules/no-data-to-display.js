@@ -1,15 +1,13 @@
-/*
- Highcharts JS v11.0.1 (2023-05-08)
-
- Plugin for displaying a message when there is no data visible in chart.
-
- (c) 2010-2021 Highsoft AS
- Author: Oystein Moseng
-
- License: www.highcharts.com/license
-*/
-'use strict';(function(a){"object"===typeof module&&module.exports?(a["default"]=a,module.exports=a):"function"===typeof define&&define.amd?define("highcharts/modules/no-data-to-display",["highcharts"],function(b){a(b);a.Highcharts=b;return a}):a("undefined"!==typeof Highcharts?Highcharts:void 0)})(function(a){function b(a,c,b,e){a.hasOwnProperty(c)||(a[c]=e.apply(null,b),"function"===typeof CustomEvent&&window.dispatchEvent(new CustomEvent("HighchartsModuleLoaded",{detail:{path:c,module:a[c]}})))}
-a=a?a._modules:{};b(a,"Extensions/NoDataToDisplay.js",[a["Core/Renderer/HTML/AST.js"],a["Core/Chart/Chart.js"],a["Core/Defaults.js"],a["Core/Utilities.js"]],function(a,b,f,e){var c=f.getOptions;f=e.addEvent;var g=e.extend;e=b.prototype;c=c();g(c.lang,{noData:"No data to display"});c.noData={attr:{zIndex:1},position:{x:0,y:0,align:"center",verticalAlign:"middle"},style:{fontWeight:"bold",fontSize:"0.8em",color:"#666666"}};e.showNoData=function(b){var d=this.options;b=b||d&&d.lang.noData||"";d=d&&(d.noData||
-{});this.renderer&&(this.noDataLabel||(this.noDataLabel=this.renderer.label(b,0,0,void 0,void 0,void 0,d.useHTML,void 0,"no-data").add()),this.styledMode||this.noDataLabel.attr(a.filterUserAttributes(d.attr||{})).css(d.style||{}),this.noDataLabel.align(g(this.noDataLabel.getBBox(),d.position||{}),!1,"plotBox"))};e.hideNoData=function(){this.noDataLabel&&(this.noDataLabel=this.noDataLabel.destroy())};e.hasData=function(){for(var a=this.series||[],b=a.length;b--;)if(a[b].hasData()&&!a[b].options.isInternal)return!0;
-return this.loadingShown};f(b,"render",function(){this.hasData()?this.hideNoData():this.showNoData()})});b(a,"masters/modules/no-data-to-display.src.js",[],function(){})});
-//# sourceMappingURL=no-data-to-display.js.map
+!/**
+ * Highcharts JS v13.1.1 (2026-09-20)
+ * @module highcharts/modules/no-data-to-display
+ * @requires highcharts
+ *
+ * Plugin for displaying a message when there is no data visible in chart.
+ *
+ * (c) 2010-2026 Highsoft AS
+ * Author: Øystein Moseng
+ *
+ * A commercial license may be required depending on use,
+ * see www.highcharts.com/license
+ */function(t,o){"object"==typeof exports&&"object"==typeof module?module.exports=o(t._Highcharts.AST,t._Highcharts):"function"==typeof define&&define.amd?define("highcharts/modules/no-data-to-display",["highcharts/highcharts"],function(t){return o(t.AST,t)}):"object"==typeof exports?exports["highcharts/modules/no-data-to-display"]=o(t._Highcharts.AST,t._Highcharts):t.Highcharts=o(t.Highcharts.AST,t.Highcharts)}("u"<typeof window?this:window,function(t,o){var a={660:function(o){"use strict";o.exports=t},944:function(t){"use strict";t.exports=o}},e={};function n(t){var o=e[t];if(void 0!==o)return o.exports;var r=e[t]={exports:{}};return a[t](r,r.exports,n),r.exports}n.n=function(t){var o=t&&t.__esModule?function(){return t.default}:function(){return t};return n.d(o,{a:o}),o},n.d=function(t,o){for(var a in o)n.o(o,a)&&!n.o(t,a)&&Object.defineProperty(t,a,{enumerable:!0,get:o[a]})},n.o=function(t,o){return Object.prototype.hasOwnProperty.call(t,o)};var r={};return!function(){"use strict";n.d(r,{default:function(){return l}});var t=n(944),o=n.n(t),a=n(660),e=n.n(a),i={lang:{noData:"No data to display"},noData:{attr:{zIndex:1},position:{x:0,y:0,align:"center",verticalAlign:"middle"},style:{fontWeight:"bold",fontSize:"0.8em",color:"var(--highcharts-neutral-color-60)"}}};function s(){for(var t=this.series||[],o=t.length;o--;)if(t[o].hasData()&&!t[o].options.isInternal)return!0;return this.loadingShown}function h(){this.noDataLabel&&(this.noDataLabel=this.noDataLabel.destroy())}function d(o){var a=this.options,n=o||a&&a.lang.noData||"",r=a&&(a.noData||{});this.renderer&&(this.noDataLabel||(this.noDataLabel=this.renderer.label(n,0,0,void 0,void 0,void 0,r.useHTML,void 0,"no-data").add()),this.styledMode||this.noDataLabel.attr(e().filterUserAttributes(r.attr||{})).css(r.style||{}),this.noDataLabel.align((0,t.extend)(this.noDataLabel.getBBox(),r.position||{}),!1,"plotBox"))}function c(){this.hasData()?this.hideNoData():this.showNoData()}var u=o();({compose:function(o,a){var e=o.prototype;e.showNoData||(e.hasData=s,e.hideNoData=h,e.showNoData=d,(0,t.addEvent)(o,"render",c),(0,t.merge)(!0,a,i))}}).compose(u.Chart,u.defaultOptions);var l=o()}(),r=r.default});

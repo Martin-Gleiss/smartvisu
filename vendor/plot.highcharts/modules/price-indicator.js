@@ -1,16 +1,14 @@
-/*
- Highstock JS v11.0.1 (2023-05-08)
-
- Advanced Highcharts Stock tools
-
- (c) 2010-2021 Highsoft AS
- Author: Torstein Honsi
-
- License: www.highcharts.com/license
-*/
-'use strict';(function(a){"object"===typeof module&&module.exports?(a["default"]=a,module.exports=a):"function"===typeof define&&define.amd?define("highcharts/modules/price-indicator",["highcharts","highcharts/modules/stock"],function(d){a(d);a.Highcharts=d;return a}):a("undefined"!==typeof Highcharts?Highcharts:void 0)})(function(a){function d(a,c,d,g){a.hasOwnProperty(c)||(a[c]=g.apply(null,d),"function"===typeof CustomEvent&&window.dispatchEvent(new CustomEvent("HighchartsModuleLoaded",{detail:{path:c,
-module:a[c]}})))}a=a?a._modules:{};d(a,"Extensions/PriceIndication.js",[a["Core/Series/Series.js"],a["Core/Utilities.js"]],function(a,c){var d=c.addEvent,g=c.isArray,l=c.merge;d(a,"afterRender",function(){var a=this.options,d=a.lastVisiblePrice,c=a.lastPrice;if((d||c)&&"highcharts-navigator-series"!==a.id){var m=this.xAxis,b=this.yAxis,n=b.crosshair,p=b.cross,q=b.crossLabel,e=this.points,f=e.length,k=this.xData[this.xData.length-1],h=this.yData[this.yData.length-1];c&&c.enabled&&(b.crosshair=b.options.crosshair=
-a.lastPrice,!this.chart.styledMode&&b.crosshair&&b.options.crosshair&&a.lastPrice&&(b.crosshair.color=b.options.crosshair.color=a.lastPrice.color||this.color),b.cross=this.lastPrice,c=g(h)?h[3]:h,this.lastPriceLabel&&this.lastPriceLabel.destroy(),delete b.crossLabel,b.drawCrosshair(null,{x:k,y:c,plotX:m.toPixels(k,!0),plotY:b.toPixels(c,!0)}),this.yAxis.cross&&(this.lastPrice=this.yAxis.cross,this.lastPrice.addClass("highcharts-color-"+this.colorIndex),this.lastPrice.y=c),this.lastPriceLabel=b.crossLabel);
-d&&d.enabled&&0<f&&(b.crosshair=b.options.crosshair=l({color:"transparent"},a.lastVisiblePrice),b.cross=this.lastVisiblePrice,a=e[f-1].isInside?e[f-1]:e[f-2],this.lastVisiblePriceLabel&&this.lastVisiblePriceLabel.destroy(),delete b.crossLabel,b.drawCrosshair(null,a),b.cross&&(this.lastVisiblePrice=b.cross,a&&"number"===typeof a.y&&(this.lastVisiblePrice.y=a.y)),this.lastVisiblePriceLabel=b.crossLabel);b.crosshair=b.options.crosshair=n;b.cross=p;b.crossLabel=q}})});d(a,"masters/modules/price-indicator.src.js",
-[],function(){})});
-//# sourceMappingURL=price-indicator.js.map
+!/**
+ * Highstock JS v13.1.1 (2026-09-20)
+ * @module highcharts/modules/price-indicator
+ * @requires highcharts
+ * @requires highcharts/modules/stock
+ *
+ * (c) 2018-2026 Highsoft AS
+ * Author: Sebastian Bochan
+ *
+ * Price indicator for Highcharts Stock
+ *
+ * A commercial license may be required depending on use,
+ * see www.highcharts.com/license
+ */function(s,i){"object"==typeof exports&&"object"==typeof module?module.exports=i(s._Highcharts):"function"==typeof define&&define.amd?define("highcharts/modules/price-indicator",["highcharts/highcharts"],function(s){return i(s)}):"object"==typeof exports?exports["highcharts/modules/price-indicator"]=i(s._Highcharts):s.Highcharts=i(s.Highcharts)}("u"<typeof window?this:window,function(s){var i={944:function(i){"use strict";i.exports=s}},t={};function r(s){var e=t[s];if(void 0!==e)return e.exports;var o=t[s]={exports:{}};return i[s](o,o.exports,r),o.exports}r.n=function(s){var i=s&&s.__esModule?function(){return s.default}:function(){return s};return r.d(i,{a:i}),i},r.d=function(s,i){for(var t in i)r.o(i,t)&&!r.o(s,t)&&Object.defineProperty(s,t,{enumerable:!0,get:i[t]})},r.o=function(s,i){return Object.prototype.hasOwnProperty.call(s,i)};var e={};return!function(){"use strict";r.d(e,{default:function(){return a}});var s,i=r(944),t=r.n(i),o=t().composed;s=t().Series,(0,i.pushUnique)(o,"PriceIndication")&&((0,i.addEvent)(s,"afterRender",function(){var s,t,r,e,o=this.options,a=o.lastVisiblePrice,c=o.lastPrice;if((a||c)&&"highcharts-navigator-series"!==o.id&&this.visible){var l=this.points,n=this.xAxis,h=this.yAxis,d=h.cross,u=h.crosshair,f=h.crossLabel,p=l.length,b=this.dataTable.rowCount,P=this.getColumn("x")[b-1],v=null!=(s=this.getColumn("y")[b-1])?s:this.getColumn("close")[b-1],y=null!=(r=null==(t=this.dataModify)?void 0:t.modifyValue(v))?r:v;if((null==c?void 0:c.enabled)&&(h.crosshair=h.options.crosshair=o.lastPrice,!this.chart.styledMode&&h.crosshair&&h.options.crosshair&&o.lastPrice&&(h.crosshair.color=h.options.crosshair.color=o.lastPrice.color||this.color),h.cross=this.lastPrice,this.lastPriceLabel&&this.lastPriceLabel.destroy(),delete h.crossLabel,h.drawCrosshair(void 0,{x:P,y:v,series:this,plotX:(0,i.clamp)(n.toPixels(P,!0),0,n.len),plotY:h.toPixels(y,!0)}),this.yAxis.cross&&(this.lastPrice=this.yAxis.cross,this.lastPrice.addClass("highcharts-color-"+this.colorIndex),this.lastPrice.y=v),this.lastPriceLabel=h.crossLabel),(null==a?void 0:a.enabled)&&p>0){h.crosshair=h.options.crosshair=(0,i.merge)({color:"transparent"},o.lastVisiblePrice),h.cross=this.lastVisiblePrice;var x=l[p-1].isInside?l[p-1]:l[p-2];null==(e=this.lastVisiblePriceLabel)||e.destroy(),delete h.crossLabel,h.drawCrosshair(void 0,x),h.cross&&(this.lastVisiblePrice=h.cross,x&&"number"==typeof x.y&&(this.lastVisiblePrice.y=x.y)),this.lastVisiblePriceLabel=h.crossLabel}h.crosshair=h.options.crosshair=u,h.cross=d,h.crossLabel=f}}),(0,i.addEvent)(s,"hide",function(){var s=this;["lastPrice","lastPriceLabel","lastVisiblePrice","lastVisiblePriceLabel"].forEach(function(i){var t;null==(t=s[i])||t.hide()})}));var a=t()}(),e=e.default});

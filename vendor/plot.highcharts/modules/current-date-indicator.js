@@ -1,14 +1,13 @@
-/*
- Highcharts Gantt JS v11.0.1 (2023-05-08)
-
- CurrentDateIndicator
-
- (c) 2010-2021 Lars A. V. Cabrera
-
- License: www.highcharts.com/license
-*/
-'use strict';(function(a){"object"===typeof module&&module.exports?(a["default"]=a,module.exports=a):"function"===typeof define&&define.amd?define("highcharts/modules/current-date-indicator",["highcharts"],function(b){a(b);a.Highcharts=b;return a}):a("undefined"!==typeof Highcharts?Highcharts:void 0)})(function(a){function b(a,d,b,f){a.hasOwnProperty(d)||(a[d]=f.apply(null,b),"function"===typeof CustomEvent&&window.dispatchEvent(new CustomEvent("HighchartsModuleLoaded",{detail:{path:d,module:a[d]}})))}
-a=a?a._modules:{};b(a,"Extensions/CurrentDateIndication.js",[a["Core/Utilities.js"]],function(a){function d(){var a=this.options,c=a.currentDateIndicator;c&&(c="object"===typeof c?e(h,c):e(h),c.value=Date.now(),c.className="highcharts-current-date-indicator",a.plotLines||(a.plotLines=[]),a.plotLines.push(c))}function b(){this.label&&this.label.attr({text:this.getLabelText(this.options.label)})}function f(a,c){var b=this.options;return b&&b.className&&-1!==b.className.indexOf("highcharts-current-date-indicator")&&
-b.label&&"function"===typeof b.label.formatter?(b.value=Date.now(),b.label.formatter.call(this,b.value,b.label.format)):a.call(this,c)}var g=a.addEvent,e=a.merge,l=a.wrap,k=[],h={color:"#ccd3ff",width:2,label:{format:"%a, %b %d %Y, %H:%M",formatter:function(a,b){return this.axis.chart.time.dateFormat(b||"",a)},rotation:0,style:{fontSize:"0.7em"}}};return{compose:function(e,c){a.pushUnique(k,e)&&g(e,"afterSetOptions",d);a.pushUnique(k,c)&&(g(c,"render",b),l(c.prototype,"getLabelText",f))}}});b(a,"masters/modules/current-date-indicator.src.js",
-[a["Core/Globals.js"],a["Extensions/CurrentDateIndication.js"]],function(a,b){b.compose(a.Axis,a.PlotLineOrBand)})});
-//# sourceMappingURL=current-date-indicator.js.map
+!/**
+ * Highcharts Gantt JS v13.1.1 (2026-09-20)
+ * @module highcharts/modules/current-date-indicator
+ * @requires highcharts
+ *
+ * CurrentDateIndicator
+ *
+ * (c) 2010-2026 Highsoft AS
+ * Author: Lars A. V. Cabrera
+ *
+ * A commercial license may be required depending on use,
+ * see www.highcharts.com/license
+ */function(t,e){"object"==typeof exports&&"object"==typeof module?module.exports=e(t._Highcharts):"function"==typeof define&&define.amd?define("highcharts/modules/current-date-indicator",["highcharts/highcharts"],function(t){return e(t)}):"object"==typeof exports?exports["highcharts/modules/current-date-indicator"]=e(t._Highcharts):t.Highcharts=e(t.Highcharts)}("u"<typeof window?this:window,function(t){var e={944:function(e){"use strict";e.exports=t}},r={};function o(t){var n=r[t];if(void 0!==n)return n.exports;var i=r[t]={exports:{}};return e[t](i,i.exports,o),i.exports}o.n=function(t){var e=t&&t.__esModule?function(){return t.default}:function(){return t};return o.d(e,{a:e}),e},o.d=function(t,e){for(var r in e)o.o(e,r)&&!o.o(t,r)&&Object.defineProperty(t,r,{enumerable:!0,get:e[r]})},o.o=function(t,e){return Object.prototype.hasOwnProperty.call(t,e)};var n={};return!function(){"use strict";o.d(n,{default:function(){return c}});var t,e,r=o(944),i=o.n(r),a=i().composed,s={color:"var(--highcharts-highlight-color-20)",width:2,label:{format:"%[abdYHM]",formatter:function(t,e){return this.axis.chart.time.dateFormat(e||"",t,!0)},rotation:0,style:{fontSize:"0.7em"}}},u=i();t=u.Axis,e=u.PlotLineOrBand,(0,r.pushUnique)(a,"CurrentDateIndication")&&((0,r.addEvent)(t,"afterSetOptions",function(){var t=this.options,e=t.currentDateIndicator;if(e){var o="object"==typeof e?(0,r.merge)(s,e):(0,r.merge)(s);o.value=Date.now(),o.className="highcharts-current-date-indicator",null!=t.plotLines||(t.plotLines=[]),t.plotLines.push(o)}}),(0,r.addEvent)(e,"render",function(){var t;null==(t=this.label)||t.attr({text:this.getLabelText(this.options.label||{})})}),(0,r.wrap)(e.prototype,"getLabelText",function(t,e){var r,o,n;if(this.options.className&&-1!==this.options.className.indexOf("highcharts-current-date-indicator")&&"function"==typeof(null==(r=this.options.label)?void 0:r.formatter)){var i=this.options;return i.value=Date.now(),(null==(n=null==(o=i.label)?void 0:o.formatter)?void 0:n.call(this,i.value,i.label.format,this))||""}return t.call(this,e)}));var c=i()}(),n=n.default});
