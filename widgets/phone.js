@@ -194,7 +194,7 @@ $.widget("sv.phone_data_deviceinfo", $.sv.widget, {
                 var deviceLog = [];
                 for (i = 0; i < logArray.length; i++){
                     deviceLog[i] = {
-                        time: logArray[i].substr(0,19),
+                        time: logArray[i].substr(0,10)+"T"+logArray[i].substr(11,8)+".000Z", // create full ISO timedate string for legacy browsers 
                         level: 'INFO',
                         message: logArray[i].substr(20)
                     };

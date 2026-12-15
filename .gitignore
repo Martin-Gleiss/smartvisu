@@ -1,4 +1,5 @@
 config.ini
+readme.md
 !pages/example?.*/config.ini
 !pages/docu/config.ini
 !pages/kurzanleitung/config.ini

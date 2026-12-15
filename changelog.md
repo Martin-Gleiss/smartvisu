@@ -40,6 +40,7 @@
 - to avoid conflicts, the configuraion tab "pages" can not change the configured pages folder any more. I.e. pages must be configured in global or device tab.
 - new translation function "trans()" in javaScript (similar to trans() in functions.php) and prototype-function "firstCapit()" to capitalize the first letter of a string 
 - new function "merge()" in javaScript merges two arrays and eliminates duplicates
+- all weather services have been tested successfully (exept wunderground) by December 2026
 
 ### Updated Libraries
 - ICS Parser v3.5.1
@@ -68,6 +69,7 @@
 - template checker sometimes mixed the output lines for system requirement checks
 - device.uzsugraph threw errors with fhem data if a point was added or dragged. 
 - device.uzsugraph and device.uzsutable did not handle empty rrules as "all days selected" against specifications in shNG and fhem
+- activity indicator type "simulate" did not show dynamic icons correctly in some browsers
 
 ### Known Bugs
 - smartVISU versions 3.3.1 and older display incorrect version info in the update messages since the deprecated format has been removed from version-info.php
