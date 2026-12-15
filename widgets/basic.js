@@ -1338,7 +1338,8 @@ $.widget("sv.basic_stateswitch", $.sv.widget, {
                 var actualCol = target.attr('data-col');
                 if (actualCol.indexOf('icon') == 0 && indicatorType != 'blink' && indicatorType != 'simulate' )
                     target.removeClass(actualCol).find('svg').removeClass(actualCol);
-                target.css('color', '').find('svg').css('fill', '').css('stroke', '');
+                if (indicatorType != 'blink' && indicatorType != 'simulate')
+                    target.css('color', '').find('svg').css('fill', '').css('stroke', '');
 
                 // start indicator
                 if(indicatorType.indexOf('icon') == 0 || indicatorType == 'blink') {
@@ -1349,7 +1350,7 @@ $.widget("sv.basic_stateswitch", $.sv.widget, {
                 if (dynamicIcon.length != 0 && indicatorType == 'simulate' && this._simulator == null) {
                     var iconName = 'sv-' + dynamicIcon.attr("data-widget").replace('.', '_');
                     var iconWidget = dynamicIcon.data(iconName);
-
+                    indicatorType = '';
                     // we could read the current icon value:
                     // var iconVal = parseInt((dynamicIcon.attr('title') || '0%').replace('%', ''));
                     // but currently no need to do so

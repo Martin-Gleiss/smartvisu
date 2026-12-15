@@ -69,6 +69,7 @@
 - template checker sometimes mixed the output lines for system requirement checks
 - device.uzsugraph threw errors with fhem data if a point was added or dragged. 
 - device.uzsugraph and device.uzsutable did not handle empty rrules as "all days selected" against specifications in shNG and fhem
+- activity indicator type "simulate" did not show dynamic icons correctly in some browsers
 
 ### Known Bugs
 - smartVISU versions 3.3.1 and older display incorrect version info in the update messages since the deprecated format has been removed from version-info.php
