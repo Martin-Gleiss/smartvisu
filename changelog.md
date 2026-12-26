@@ -1,3 +1,30 @@
+## v3.7.a | current development version
+### New / Changed Widgets
+- new dynamic icon "icon.clock2" with circular shape
+- clock.iconclock has got an new parameter "shape" for the clock types: round / rect (default)
+
+### Other New Features
+
+### Improvements
+- design "night" is used if a previously configered design is not available
+
+### Updated Libraries
+
+### Deprecated
+
+### Removed Features
+
+### Fixed Bugs
+
+### Known Bugs
+- smartVISU versions 3.3.1 and older display incorrect version info in the update messages since the deprecated format has been removed from version-info.php
+- background images defined with "url(myImageLocation)" - used e.g. on tabs - do not support dark mode in some design combinations. This can be individually corrected by using media queries (@media (prefers-color-scheme: dark) ...) with different icon paths in the urls. 
+
+### PHP Version
+- smartVISU is successfully tested up to php 8.6.0
+- php 8.2.0 is minimum required for the backup function since smartVISU v3.6
+
+
 ## v3.7.0 | 15.12.2026
 ### New / Changed Widgets
 - plot.period data sources (item / database) can now be mixed, i.e. specified individually for each item

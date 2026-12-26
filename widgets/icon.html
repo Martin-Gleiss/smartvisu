@@ -298,7 +298,7 @@
 
 
 /**
-* A clock
+* A rectangular clock
 *
 * @param {id=} unique id for this widget
 * @param {item(bool,num)=} an item for switching
@@ -317,6 +317,38 @@
 	xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 100 100">
 	<g stroke-width="3">
 		<rect rx="3" x="15" y="15" width="70" height="70" fill="none" />
+		<line x1="50" y1="15" x2="50" y2="25" />
+		<line x1="15" y1="50" x2="25" y2="50" />
+		<line x1="50" y1="85" x2="50" y2="75" />
+		<line x1="85" y1="50" x2="75" y2="50" />
+		<polyline id="hand_s" points="50,50, 50,35" />
+		<polyline id="hand_l" points="50,50, 50,30" />
+	</g>
+</svg>
+
+{% endmacro %}
+
+
+/**
+* A round clock 
+*
+* @param {id=} unique id for this widget
+* @param {item(bool,num)=} an item for switching
+* @param {item(num)=} an item for the time (number of minutes)
+* @param {color(icon0to5)=icon0} color e.g. '#f00' for red or icon0...icon5 (optional, default=icon0)
+*/
+{% macro clock2(id, item_switch, item_value, color) %}
+	{% set iconstyles = ['icon0', 'icon1', 'icon2', 'icon3', 'icon4', 'icon5'] %}
+	{% set color = color|default('icon0') %}
+<svg role="img" {% if id is not empty %}id="{{ uid(page, id) }}"{% endif %} data-widget="icon.clock" {% if item_value is not empty %} data-item="{{ item_value }}, {{ item_switch }}" {% endif %} data-col="{{ color }}"
+	{% if color in iconstyles  %}
+		class="icon {{ color }}" 
+	{% else %}
+		class="icon icon1" style="stroke:{{ color }}; fill:{{ color }};"
+	{% endif %}
+	xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 100 100">
+	<g stroke-width="3">
+		<circle cx="50" cy="50" r="35" fill="none" />
 		<line x1="50" y1="15" x2="50" y2="25" />
 		<line x1="15" y1="50" x2="25" y2="50" />
 		<line x1="50" y1="85" x2="50" y2="75" />

@@ -50,9 +50,9 @@
 {% set plot_css = plotcfg["default"]["plot_css"]|trim %}
 {% set plot_lib = plotcfg["default"]["plot_lib"]|trim|split(',') %}
 {% set plot_js  = plotcfg["default"]["plot_js"]|trim %}
-<!-- load all css assets -->
+<!-- load all css assets, use night,css as default if configured design is missing -->
 /** CSS assets **/
-{% set design_css = isfile('designs/' ~ config_design ~ '.css') ? 'designs/' ~ config_design ~ '.css' : 'dropins/designs/' ~ config_design ~ '.css' %}
+{% set design_css = isfile('designs/' ~ config_design ~ '.css') ? 'designs/' ~ config_design ~ '.css' : isfile('dropins/designs/' ~ config_design ~ '.css') ? 'dropins/designs/' ~ config_design ~ '.css' : 'designs/night.css' %}
 {% set cssFiles = [
         plot_css,
         'vendor/JTSage/DateBox/css/jtsage-datebox.css',

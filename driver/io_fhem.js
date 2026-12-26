@@ -153,6 +153,7 @@ var io = {
   addon: null,
   socketErrorNotification: null,
   monitorTimer: null,
+  monitorCompleted: null,
   
   /**
    * supported aggregate functions in the backends database

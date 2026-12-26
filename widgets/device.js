@@ -1928,6 +1928,7 @@ $.widget("sv.device_uzsugraph", $.sv.device_uzsu, {
           id: 'active',
           zIndex: 9,
           className: 'uzsu-active',
+          clip: false
         },
         { // inactive
           name: 'inactive',

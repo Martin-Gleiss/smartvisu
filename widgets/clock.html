@@ -89,13 +89,21 @@
 *
 * @param {id} unique id for this widget
 * @param {color(icon0to5)=} 
+* @param {text(round,rect)=rect} shape of the clock (optional, default = rect)
 */
-{% macro iconclock(id, color) %}
+{% macro iconclock(id, color, shape) %}
     {% import "@widgets/icon.html" as icon %}
 
     <span id="{{ uid(page, id) }}-iconclock" data-widget="clock.iconclock" data-repeat="1i" class="iconclock"
      {% if config_timesource == 'server' %} data-servertime="yes" {% endif %}
-     >{{ icon.clock(id, '', '', color) }}</span>
+     >
+     {% if shape == 'round' %}
+        {{ icon.clock2(id, '', '', color) }}
+    {% else %}
+        {{ icon.clock(id, '', '', color) }}
+    {% endif %}    
+    </span>
+
 {% endmacro %}
 
 

@@ -15,11 +15,13 @@
     <h5>Example</h5>
     <div class="twig">
         <code class="prettyprint">{% filter trim|escape|nl2br %}{% verbatim %}
-            {{  clock.iconclock('clock1') }}
+            {{ clock.iconclock('clock1') }}
+            {{ clock.iconclock('clock2', '', 'round') }}
         {% endverbatim %}{% endfilter %}</code>
     </div>
     <div class="html">
-        {{ clock.iconclock('clock1') }}
+        {{ clock.iconclock('clock3') }}
+        {{ clock.iconclock('clock4', '', 'round') }}
     </div>
 
 {% endblock %}

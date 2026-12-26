@@ -210,7 +210,7 @@ var io = {
 	 * - count
 	 */
 	aggregates: ['avg', 'average', 'min', 'max', 'total', 'on', 'count'],
-	monitorComplete: null,
+	monitorCompleted: null,
 	openItems: [],
     monitorTimer: null,
 

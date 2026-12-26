@@ -179,7 +179,7 @@ var io = {
      */
     triggerqueue: [],
     listeners: [],
-    monitorComplete: null,
+    monitorCompleted: null,
     openItems: [],
     monitorTimer: null,
 
