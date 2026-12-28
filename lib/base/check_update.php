@@ -11,11 +11,16 @@
 
 // get config-variables 
 require_once '../../lib/includes.php';
+require_once const_path_system.'class_cache.php';
 
 $request = array_merge($_GET, $_POST);
 $force = isset($request["force"]) && $request["force"] == 1;
+$cache = new class_cache('updchk.json');
+$cache_duration_minutes = 1440;
+$cacheValid = $cache->hit($cache_duration_minutes);
+$cookieSet = !empty($_COOKIE['updchk']);
 
-if (empty($_COOKIE['updchk']) || $force){
+if ((!$cookieSet && !$cacheValid) || $force) {
     // we don't need error handling here. Just retry next time if server contact fails
     set_error_handler(
         function($errno, $errstr, $errfile, $errline){
@@ -25,36 +30,36 @@ if (empty($_COOKIE['updchk']) || $force){
                 return true;
             }
         ,E_ALL);
-
-    // get contents from smartvisu.de (main version only)
-    $url_sv = "https://smartvisu.de/download/check.php?local=".(isset($request["local"]) ? $request["local"] : config_version_major.".".config_version_minor);
-    $data_sv = json_decode(file_get_contents($url_sv, false));
+        
+    // we stop loading info from smartvisu.de (main version only) since its content is not reliably updated any more 
+    // $url_sv = "https://smartvisu.de/download/check.php?local=".(isset($request["local"]) ? $request["local"] : config_version_major.".".config_version_minor);
+    // $data_sv = json_decode(file_get_contents($url_sv, false));
 
     // get contents of remote version-info.php on github master branch (main version plus revision)
-    $VersionMajor = '';
-    $VersionMinor = '';
-    $VersionRevision = '';
+    $versionMajor = '';
+    $versionMinor = '';
+    $versionRevision = '';
     $ret["local"] = config_version_full; 
 
     $url = "https://updchk.smartvisu.workers.dev?id=".urlencode(config_update_info);
-    $VersionBuffer = file($url);
+    $remoteVersion = file($url);
 
-    if($VersionBuffer === false){ // fall back if worker does not work ;)
+    if($remoteVersion === false){ // fall back if worker does not work ;)
         $url = "https://raw.githubusercontent.com/martin-gleiss/smartvisu/master/";
-        $VersionBuffer = file($url.'version-info.php');
+        $remoteVersion = file($url.'version-info.php');
     }
 
-    if($VersionBuffer !== false){
+    if($remoteVersion !== false){
         // Filter version info from the array
-        $VersionMajor = substr ($VersionBuffer [2], 33, -4);
-        $VersionMinor = substr ($VersionBuffer [3], 33, -4);
-        $VersionRevision = substr ($VersionBuffer [4], 36, -4);
+        $versionMajor = substr ($remoteVersion [2], 33, -4);
+        $versionMinor = substr ($remoteVersion [3], 33, -4);
+        $versionRevision = substr ($remoteVersion [4], 36, -4);
 
-        $ret["update"] = (($VersionMajor > config_version_major) or ($VersionMinor > config_version_minor) or ($VersionRevision > config_version_revision) ? true : false);
+        $ret["update"] = (($versionMajor > config_version_major) or ($versionMinor > config_version_minor) or ($versionRevision > config_version_revision) ? true : false);
         $extension = "";
-        if ((isset($data_sv) && !$data_sv->update) && $ret["update"]) 
+        //if ((isset($data_sv) && !$data_sv->update) && $ret["update"]) 
             $extension = ' ('.trans('update', 'github').')';
-        $ret["remote"] = $VersionMajor.".".$VersionMinor.".".$VersionRevision.$extension;
+        $ret["remote"] = $versionMajor.".".$versionMinor.".".$versionRevision.$extension;
         
         if (config_version_revision >= "a") {
             $ret["update"] = true;
@@ -71,6 +76,7 @@ if (empty($_COOKIE['updchk']) || $force){
                 $ret["text"] = trans('update','ok');
             }
         }
+        $cache->write(json_encode($ret));
     }
     else {
         $ret["update"] = false;
@@ -84,11 +90,17 @@ if (empty($_COOKIE['updchk']) || $force){
         setcookie('updchk', 'version checked', ['expires' => $exptime, 'path' => $basepath, 'samesite' => 'Lax']); 
     }
 }
-else
+else  // no update check
 {
-    $ret["update"] = false;
-    $ret["icon"] = 'message_ok.svg';
-    $ret["text"] = trans('update','skip');
+    if ($cacheValid) {
+        $ret = json_decode($cache->read(), true);
+        $ret["update"] = $ret["update"] && !$cookieSet;
+    }
+    else {
+        $ret["update"] = false;
+        $ret["icon"] = 'message_ok.svg';
+        $ret["text"] = trans('update','skip');
+    }
 }    
 echo json_encode($ret);
 ?>

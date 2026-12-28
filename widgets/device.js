@@ -2438,8 +2438,8 @@ $.widget("sv.device_uzsugraph", $.sv.device_uzsu, {
         }
     });
 
-    // push additional points for daywise interpolation
-    if (interpolation.hasOwnProperty('perday') && interpolation.perday == true) {
+    // push additional points for daywise interpolation as dummies which will be sorted into correct places afterwards
+    if (interpolation.type != 'none' && interpolation.hasOwnProperty('perday') && interpolation.perday == true) {
         for (var i = 1; i < 8; i++) {
             seriesData.active.push({x: this._startTimestamp + i* dayLength - 10, y: -999});
             seriesData.active.push({x: this._startTimestamp + i* dayLength - 20, y: -999});
@@ -2458,36 +2458,56 @@ $.widget("sv.device_uzsugraph", $.sv.device_uzsu, {
     var data = seriesData.active;
     data.sort(function(a,b) { return a.x - b.x });
 
-    // add graph points at the ends (not clickable since entryIndex and uzsuEntry are missing)
+    // if interpolation is enabled daywise:
+    //     move one dummy 10 ms after last point of the day and before first point of next day with y = null in order to end interpolation
+    //     plus one dummy 20 ms after last point of the day and before first point of next day with y = last value of the day to show a status between the days
+    //
+    // add points at the ends of the graph (not clickable since entryIndex and uzsuEntry are missing)
     // 2 points at start in order to improve fitting of spline to UZSU interpolation
 
     if(data.length > 0) {
-        if (interpolation.hasOwnProperty('perday') && interpolation.perday == true) {
-            var dayEnd
+        if (interpolation.type != 'none' && interpolation.hasOwnProperty('perday') && interpolation.perday == true) {
+            var dayEnd, lastDayEnd = 0, dummyCount
             for (var i = 1; i< 8; i++){
                 dayEnd = data.findIndex(function(element){return element.y == -999});
-                data[dayEnd].x = data[dayEnd-1].x + 10;
-                data[dayEnd].y = null;
-                data[dayEnd+1].x = data[dayEnd-1].x + 20;
-                data[dayEnd+1].y = data[dayEnd-1].y;
+                dummyCount = i == 7 ? 3 : 4;
+                if (dayEnd == 0) {  // no data for first day
+                    data.splice(dayEnd, dummyCount)
+                    console.log('deleted '+dummyCount+' dummy points')
+                    continue
+                }
+                if ( dayEnd == lastDayEnd + 4){   // no data for an intermediate day
+                    data.splice(dayEnd - 2 , dummyCount)
+                    console.log('deleted '+dummyCount+' dummy points')
+                    dayEnd -= 4
+                } else {   // move two dummy points directly after last data
+                    data[dayEnd].x = data[dayEnd-1].x + 10;
+                    data[dayEnd].y = null;
+                    data[dayEnd+1].x = data[dayEnd-1].x + 20;
+                    data[dayEnd+1].y = data[dayEnd-1].y;     
+                }
+                // move two dummy points directly before next data
                 data[dayEnd+2].x = data[dayEnd+4] ? data[dayEnd+4].x - 20 : navigatorMax;
                 data[dayEnd+2].y = data[dayEnd-1].y;
                 if (i != 7){
                     data[dayEnd+3].x = data[dayEnd+4].x - 10;
                     data[dayEnd+3].y = null;
                 }
+            lastDayEnd = dayEnd;
             }
             data.unshift({x: data[0].x - 10, y: null });
             data.unshift({x: data[0].x - 20, y: data[data.length - 1].y});
             data.unshift({x: navigatorMin, y: data[data.length - 1].y});
-        } else {
+        } else {  
+            // push 2 points ar the start of the plot (repeating values from last data entry)
             navigatorMin =  data[data.length-1].x - 7 * dayLength;
             data.unshift({ x: navigatorMin, y: data[data.length-1].y, className: data[data.length-1].className });
             data.unshift({ x: data[data.length-2].x - 7 * dayLength, y: data[data.length-2].y, className: data[data.length-2].className });
+            // push one point at plot end 
             navigatorMax = data[2].x + 7 * dayLength;
             data.push({ x: navigatorMax, y: data[2].y, className: data[2].className });
             // 2nd point at end would cause highcharts to break the plot area boundaries during dragging -> omit this for now
-            // and wait for the solution for https://github.com/highcharts/highcharts/issues/20351
+            // and wait for the solution for https://github.com/highcharts/highcharts/issues/20351 (still open in v13.1.1)
             // data.push({ x: data[3].x + 7 * dayLength, y: data[3].y, className: data[3].className });
         }
     }
