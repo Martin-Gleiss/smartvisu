@@ -15,6 +15,7 @@
 ### Removed Features
 
 ### Fixed Bugs
+- device.uzsugraph threw errors on empty days if daywise interpolation was selected
 
 ### Known Bugs
 - smartVISU versions 3.3.1 and older display incorrect version info in the update messages since the deprecated format has been removed from version-info.php
