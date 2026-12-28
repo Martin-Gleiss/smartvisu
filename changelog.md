@@ -7,6 +7,7 @@
 
 ### Improvements
 - design "night" is used if a previously configered design is not available
+- cacheing remote version info for one day reduces server contacts for update check
 
 ### Updated Libraries
 
